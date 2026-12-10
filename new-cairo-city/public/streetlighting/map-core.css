@@ -1,0 +1,72 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #07111d;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+.leaflet-container {
+  background: #d7dde4;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+.sl-pin {
+  background: transparent;
+  border: none;
+}
+.sl-pin-body {
+  position: relative;
+  width: 28px;
+  height: 36px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+.sl-pin-lamp {
+  position: absolute;
+  left: 8px;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #f4c542;
+  box-shadow: 0 0 8px #f4c542;
+}
+.sl-pin-box {
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  width: 20px;
+  height: 22px;
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(#e8b04a, #c97820);
+  border: 1px solid #fff;
+}
+.pin-hq .sl-pin-box { background: linear-gradient(#2ea3d6, #0b6fa8); width: 22px; height: 24px; left: 3px; }
+.pin-hq .sl-pin-lamp { background: #7ad7ff; box-shadow: 0 0 10px #3ec6e0; width: 14px; height: 14px; left: 7px; }
+.pin-box .sl-pin-box { background: linear-gradient(#3dcd58, #1f8a38); }
+.pin-box .sl-pin-lamp { background: #7dff9a; box-shadow: 0 0 8px #3dcd58; }
+.pin-on .sl-pin-box { background: linear-gradient(#2ea44f, #1f8a38); }
+.pin-on .sl-pin-lamp { background: #7dff9a; box-shadow: 0 0 8px #2ea44f; }
+.pin-off .sl-pin-box { background: linear-gradient(#d32f2f, #8b1e1e); }
+.pin-off .sl-pin-lamp { background: #ff8a80; box-shadow: 0 0 8px #d32f2f; }
+.pin-shed .sl-pin-box { background: linear-gradient(#8ee08a, #5cb85c); }
+.pin-shed .sl-pin-lamp { background: #c8f7c5; box-shadow: 0 0 8px #8ee08a; }
+.leaflet-tooltip.sl-tooltip {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+.leaflet-tooltip.sl-tooltip::before { display: none; }
+.sl-tip {
+  background: #0d2136;
+  color: #fff;
+  border: 1px solid #2a5d86;
+  border-radius: 6px;
+  padding: 6px 10px;
+  min-width: 140px;
+}
+.sl-tip b { display: block; font-size: 12px; }
+.sl-tip span { display: block; font-size: 10px; color: #9fb3c8; margin-top: 2px; }
+.leaflet-control-zoom a {
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+}

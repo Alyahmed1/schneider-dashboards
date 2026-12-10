@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Street Lighting Management</title>
+  <link rel="stylesheet" href="leaflet.css" />
+  <link rel="stylesheet" href="map-core.css" />
+  <style>
+    :root {
+      --bg: #07111d;
+      --panel: #0b1c2e;
+      --line: #1c3d5a;
+      --text: #e8f1f8;
+      --muted: #8ea6bb;
+      --cyan: #3ec6e0;
+      --green: #3dcd58;
+      --purple: #9b4dff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; color: var(--text); }
+    .app {
+      height: 100%;
+      display: grid;
+      grid-template-rows: 1fr 52px 200px 34px;
+      background: var(--bg);
+    }
+    #map { width: 100%; height: 100%; }
+    .bottom {
+      display: grid;
+      grid-template-columns: 1.05fr 1.05fr 1.55fr 1.55fr 1.8fr;
+      gap: 8px;
+      padding: 8px 10px 4px;
+      background: #071421;
+      border-top: 1px solid var(--line);
+    }
+    .card {
+      background: linear-gradient(#0e2438, #0a1b2c);
+      border: 1px solid #1a3d59;
+      border-radius: 4px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: #c5d8e8; }
+    .split { display: grid; grid-template-columns: 1fr 78px; gap: 6px; height: calc(100% - 18px); }
+    .row { display: flex; justify-content: space-between; font-size: 11px; line-height: 1.45; color: #c9d7e3; }
+    .row span:last-child { color: #fff; font-variant-numeric: tabular-nums; }
+    .dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+    .pie {
+      width: 72px; height: 72px; border-radius: 50%;
+      align-self: center; justify-self: center; box-shadow: inset 0 0 0 3px #0b1c2e;
+    }
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi-num { font-size: 18px; font-weight: 700; color: #fff; }
+    .kpi-lbl { font-size: 9px; color: var(--muted); }
+    .top-meter { margin-top: 8px; font-size: 10px; color: #b9c9d6; display: flex; justify-content: space-between; gap: 8px; }
+    .top-meter b { color: var(--cyan); }
+    .sop-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .sop-name { background: #123a63; border-left: 4px solid var(--cyan); padding: 4px 8px; font-size: 12px; flex: 1; }
+    .sop-grid { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; }
+    .sop-grid div { font-size: 16px; font-weight: 700; }
+    .sop-grid span { display: block; font-size: 9px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+    .sop-alarms-btn {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      height: 24px;
+      border: 1px solid #3a6d92;
+      background: #14344f;
+      color: #fff;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .sop-alarms-btn:hover { background: #1a5f8a; border-color: var(--cyan); }
+    .alarms-overlay { z-index: 2100; }
+    .popup.alarms-popup {
+      width: 100vw;
+      height: 100vh;
+      max-width: none;
+      max-height: none;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 0;
+      box-shadow: none;
+    }
+    .alarms-wrap { flex: 1; min-height: 0; overflow: auto; padding: 0 8px 10px; }
+    .alarms-table {
+      width: max-content;
+      min-width: 100%;
+      table-layout: auto;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .alarms-table col.col-dot { width: 44px; }
+    .alarms-table col.col-name { width: 160px; }
+    .alarms-table col.col-desc { width: 280px; }
+    .alarms-table col.col-date { width: 110px; }
+    .alarms-table col.col-time { width: 90px; }
+    .alarms-table col.col-box { width: 180px; }
+    .alarms-table col.col-id { width: 120px; }
+    .alarms-table col.col-sn { width: 130px; }
+    .alarms-table col.col-st { width: 120px; }
+    .alarms-table col.col-grp { width: 110px; }
+    .alarms-table col.col-road { width: 160px; }
+    .alarms-table col.col-msn { width: 110px; }
+    .alarms-table col.col-mst { width: 90px; }
+    .alarms-table col.col-w { width: 150px; }
+    .alarms-table col.col-bt { width: 100px; }
+    .alarms-table col.col-flag { width: 130px; }
+    .alarms-table thead tr.alarms-groups th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      text-align: center;
+      background: #0d2a44;
+      color: #7ec8e3;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      padding: 6px 8px;
+      border-bottom: 1px solid #3a6d92;
+      white-space: nowrap;
+    }
+    .alarms-table thead tr.alarms-cols th {
+      position: sticky;
+      top: 28px;
+      z-index: 2;
+      background: #14344f;
+      color: #c5d8e8;
+      font-weight: 600;
+      text-align: center;
+      padding: 8px 10px;
+      border-bottom: 1px solid #3a6d92;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+    .alarms-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #1a3d59;
+      color: #e8f1f8;
+      text-align: center;
+      overflow: visible;
+      white-space: nowrap;
+      word-break: normal;
+      line-height: 1.3;
+    }
+    .alarms-table td.wrap {
+      text-align: left;
+    }
+    .alarms-table tbody tr td { background: #0c2238; }
+    .alarms-table tbody tr:nth-child(odd) td { background: #0a1c30; }
+    .alarms-table tr:hover td { background: #10283f; }
+    .status-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      vertical-align: middle;
+      background: transparent;
+      border: 2px solid #5a7388;
+      box-shadow: none;
+    }
+    .status-dot.on, .status-dot.active {
+      background: #e53935;
+      border-color: #e53935;
+      box-shadow: 0 0 8px #e53935;
+    }
+    .status-dot.ok { background: #2ea44f; border-color: #2ea44f; box-shadow: 0 0 6px #2ea44f; }
+    .foot {
+      background: var(--purple); color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 600; letter-spacing: 0.6px;
+    }
+    .overlay {
+      display: none; position: fixed; inset: 0; background: rgba(4, 10, 18, 0.5);
+      z-index: 2000; align-items: center; justify-content: center;
+    }
+    .overlay.show { display: flex; }
+    .popup {
+      width: min(980px, 94vw); max-height: 92vh; overflow: auto;
+      background: linear-gradient(#10283f, #0b1d30);
+      border: 1px solid #3a6d92; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+    }
+    .popup-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 12px; background: #14344f; font-size: 13px;
+    }
+    .popup-head button { background: transparent; border: 0; color: #fff; font-size: 18px; cursor: pointer; }
+    .popup-meta {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 16px;
+      padding: 10px 14px; font-size: 12px; border-bottom: 1px solid var(--line);
+    }
+    .popup-meta label { display: block; color: var(--muted); font-size: 10px; }
+    .alarms {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      grid-column: 3 / 5;
+    }
+    .alarm-chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 3px;
+      border: 1px solid #3a5166;
+      color: #6d8090;
+      background: #0c1b29;
+    }
+    .alarm-chip.active {
+      color: #ffd0d0;
+      border-color: #e05d5d;
+      background: #3a1518;
+      box-shadow: 0 0 8px rgba(224, 93, 93, 0.45);
+    }
+    .alarm-chip.shutdown-btn {
+      cursor: pointer;
+      color: #fff;
+      border-color: #c62828;
+      background: #8b1e1e;
+      font-weight: 700;
+    }
+    .alarm-chip.shutdown-btn:hover { background: #a32525; }
+    .popup-body { display: grid; grid-template-columns: 1.05fr 1fr; gap: 16px; padding: 12px 16px 16px; }
+    .popup-body h4 { margin: 0 0 10px; font-size: 14px; }
+    .kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 10px; font-size: 13px; }
+    .kv span { color: var(--muted); }
+    .ctrls { display: flex; gap: 8px; margin-top: 12px; }
+    .ctrls button {
+      min-width: 90px; height: 30px; border: 1px solid #3d6f93;
+      background: #0e2438; color: #d5e6f3; cursor: pointer;
+    }
+    .ctrls button[data-mode="On"] { border-color: #2ea44f; color: #8ee08a; }
+    .ctrls button[data-mode="On"].on { background: #2ea44f; color: #fff; }
+    .ctrls button[data-mode="Off"] { border-color: #d32f2f; color: #f5a5a5; }
+    .ctrls button[data-mode="Off"].on { background: #d32f2f; color: #fff; }
+    .ctrls button[data-mode="LoadShedding"] { border-color: #8ee08a; color: #b7f0b4; }
+    .ctrls button[data-mode="LoadShedding"].on { background: #8ee08a; color: #0b1c2e; }
+    .flow { margin-top: 10px; }
+    .in-node {
+      margin: 0 auto; width: 210px; text-align: center; border: 1px solid #3ec6e0;
+      background: #10324c; border-radius: 6px; padding: 8px 10px;
+    }
+    .in-node.dim { opacity: 0.55; }
+    .in-node.off { opacity: 0.28; border-color: #5a6d7c; }
+    .in-node span { display: block; font-size: 10px; color: var(--muted); }
+    .in-node b { display: block; font-size: 20px; color: var(--cyan); }
+    .stem { width: 3px; height: 18px; background: var(--cyan); margin: 0 auto; }
+    .bar { height: 3px; background: var(--cyan); margin: 0 18px; }
+    .outs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 0; }
+    .out {
+      text-align: center; border: 1px solid #2a5d86; border-radius: 6px;
+      padding: 8px 4px; background: #0c2236;
+    }
+    .out .drop { width: 3px; height: 16px; background: var(--cyan); margin: -3px auto 6px; }
+    .out small { display: block; color: var(--muted); font-size: 10px; }
+    .out b { display: block; font-size: 14px; }
+    .out.off { opacity: 0.3; }
+    .out.off .drop { background: #5a6d7c; }
+    .tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+    .tabs button {
+      flex: 1; height: 28px; border: 1px solid #2a5d86; background: #0e2438;
+      color: #c5d8e8; cursor: pointer; font-size: 12px;
+    }
+    .tabs button.on { background: #1a5f8a; border-color: var(--cyan); color: #fff; }
+    .gauge { display: grid; grid-template-columns: 110px 1fr 70px; align-items: center; gap: 8px; margin: 7px 0; font-size: 12px; }
+    .gauge .track { height: 8px; background: #14344f; border-radius: 4px; overflow: hidden; }
+    .gauge .fill { height: 100%; background: linear-gradient(90deg, #1f8a38, var(--cyan)); }
+    .gauge .val { text-align: right; font-variant-numeric: tabular-nums; }
+    .tab-note { font-size: 11px; color: var(--muted); margin-top: 8px; }
+    .phase-card {
+      border: 1px solid #2a5d86;
+      border-radius: 8px;
+      padding: 12px;
+      background: #0c2236;
+    }
+    .phase-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .phase-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      border: 3px solid var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(62, 198, 224, 0.35);
+    }
+    .phase-badge.ph1 { border-color: #3ec6e0; }
+    .phase-badge.ph2 { border-color: #3dcd58; box-shadow: 0 0 12px rgba(61, 205, 88, 0.35); }
+    .phase-badge.ph3 { border-color: #e3c15a; box-shadow: 0 0 12px rgba(227, 193, 90, 0.35); }
+    .phase-head b { font-size: 16px; display: block; }
+    .phase-head span { font-size: 11px; color: var(--muted); }
+    .sop-card.flash {
+      animation: sopflash 1.2s ease-in-out 3;
+      border-color: #e05d5d;
+    }
+    @keyframes sopflash {
+      0%, 100% { box-shadow: none; background: linear-gradient(#0e2438, #0a1b2c); }
+      50% { box-shadow: 0 0 16px rgba(224, 93, 93, 0.7); background: #3a1518; }
+    }
+    .out { cursor: pointer; }
+    .out:hover { border-color: var(--cyan); }
+    .out.selected { border-color: var(--cyan); box-shadow: 0 0 8px rgba(62, 198, 224, 0.45); }
+    .all-phases { display: grid; gap: 8px; }
+    .mini-phase { border: 1px solid #2a5d86; border-radius: 6px; padding: 8px; background: #0c2236; }
+    .mini-phase b { font-size: 12px; }
+    .hours {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 6px 10px 0;
+      background: #071421;
+      border-top: 1px solid var(--line);
+    }
+    .hour-box {
+      text-align: left;
+      border: 1px solid #1a3d59;
+      border-radius: 4px;
+      background: #0c2236;
+      color: #e8f1f8;
+      padding: 4px 8px;
+      cursor: default;
+      font: inherit;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hour-box .hour-name { font-size: 11px; color: #c5d8e8; }
+    .hour-box .hour-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .hour-box .hour-num { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .hour-chip {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .hour-chip.over { color: #ffd0d0; background: #3a1518; border-color: #d32f2f; }
+    .hour-chip.low { color: #ffe9a8; background: #3a3010; border-color: #e3c15a; }
+    .hour-chip.ok { color: #c8f7c5; background: #0d2a18; border-color: #2ea44f; }
+    .hour-chip.mode-on { color: #fff; background: #2ea44f; border-color: #2ea44f; }
+    .hour-chip.mode-off { color: #fff; background: #d32f2f; border-color: #d32f2f; }
+    .hour-chip.mode-shed { color: #0b1c2e; background: #8ee08a; border-color: #8ee08a; }
+    .in-node.on-mode { border-color: #2ea44f; }
+    .in-node.on-mode b { color: #8ee08a; }
+    .in-node.shed-mode { border-color: #8ee08a; }
+    .in-node.shed-mode b { color: #8ee08a; }
+    .in-node.off { border-color: #d32f2f; }
+    .in-node.off b { color: #ffb4b4; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="map"></div>
+    <section class="hours" id="hours-row"></section>
+    <section class="bottom">
+      <div class="card">
+        <h3>Realtime Status</h3>
+        <div class="split">
+          <div>
+            <div class="row"><span><i class="dot" style="background:#8ee08a"></i>Total</span><span id="st-total">0</span></div>
+            <div class="row"><span><i class="dot" style="background:#2ea44f"></i>On</span><span id="st-on">0</span></div>
+            <div class="row"><span><i class="dot" style="background:#d32f2f"></i>Off</span><span id="st-off">0</span></div>
+            <div class="row"><span><i class="dot" style="background:#8ee08a"></i>Load Shedding</span><span id="st-shed">0</span></div>
+          </div>
+          <div class="pie" id="pie-status"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Operation</h3>
+        <div class="split">
+          <div>
+            <div class="row"><span><i class="dot" style="background:#3ec6e0"></i>Total</span><span id="op-total">0</span></div>
+            <div class="row"><span><i class="dot" style="background:#3dcd58"></i>Operational</span><span id="op-ok">0</span></div>
+            <div class="row"><span><i class="dot" style="background:#e3c15a"></i>Installation</span><span id="op-inst">0</span></div>
+            <div class="row"><span><i class="dot" style="background:#e07a3d"></i>Maint. With Alarm</span><span id="op-al">0</span></div>
+            <div class="row"><span><i class="dot" style="background:#2f8f6b"></i>Maint. W/O Alarm</span><span id="op-noal">0</span></div>
+          </div>
+          <div class="pie" id="pie-op"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>KPI &nbsp; Energy Consumption &nbsp; (KWh)</h3>
+        <div class="kpis">
+          <div><div class="kpi-num" id="en-cur">0</div><div class="kpi-lbl">Current Month</div></div>
+          <div><div class="kpi-num" id="en-last">0</div><div class="kpi-lbl">Last Month</div></div>
+        </div>
+        <div class="kpi-num" id="en-ytd" style="margin-top:4px">0</div>
+        <div class="kpi-lbl">YTD</div>
+        <div class="top-meter"><span>Top Energy Consumption Meter (Current Month)</span><span><span id="en-top"></span> <b id="en-topv">0</b></span></div>
+      </div>
+      <div class="card">
+        <h3>Burn Time &nbsp; (Hrs.)</h3>
+        <div class="kpis">
+          <div><div class="kpi-num" id="br-cur">0</div><div class="kpi-lbl">Current Month</div></div>
+          <div><div class="kpi-num" id="br-last">0</div><div class="kpi-lbl">Last Month</div></div>
+        </div>
+        <div class="kpi-num" id="br-ytd" style="margin-top:4px">0</div>
+        <div class="kpi-lbl">YTD</div>
+        <div class="top-meter"><span>Top Burn time Meter (Current Month)</span><span><span id="br-top"></span> <b id="br-topv">0</b></span></div>
+      </div>
+      <div class="card sop-card" id="sop-card">
+        <h3>SOP Summary</h3>
+        <div class="sop-head"><div class="sop-name" id="sop-name">Power Failure</div></div>
+        <div class="sop-grid">
+          <div id="sop-act">0<span>Active</span></div>
+          <div id="sop-esc">0<span>In Escalation</span></div>
+          <div id="sop-tm">0<span>Reported This Month</span></div>
+          <div id="sop-lm">0<span>Reported Last Month</span></div>
+          <div id="sop-ytd">0<span>Reported YTD</span></div>
+        </div>
+        <button type="button" id="btn-alarms" class="sop-alarms-btn">Alarms</button>
+      </div>
+    </section>
+    <footer class="foot">Street Lighting Management</footer>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="popup">
+      <div class="popup-head">
+        <span id="pop-title">SC_StreetLight_PanelBox</span>
+        <button type="button" id="pop-close">&times;</button>
+      </div>
+      <div class="popup-meta">
+        <div><label>Panel Box Name</label><b id="p-name"></b></div>
+        <div><label>Road Name</label><b id="p-road"></b></div>
+        <div class="alarms" id="p-alarms">
+          <span class="alarm-chip" data-alarm="powerFailure">Power Failure</span>
+          <span class="alarm-chip" data-alarm="meterMissing">Meter Missing</span>
+          <span class="alarm-chip" data-alarm="burnTimeExceeded">BurnTime Exceeded</span>
+          <span class="alarm-chip" data-alarm="overConsumption">Over Consumption</span>
+          <button type="button" class="alarm-chip shutdown-btn" id="btn-shutdown">Shutdown</button>
+        </div>
+        <div><label>Panel Box ID</label><b id="p-id"></b></div>
+        <div><label>Group Name</label><b id="p-group"></b></div>
+        <div><label>Serial Number</label><b id="p-sn"></b></div>
+      </div>
+      <div class="popup-body">
+        <div>
+          <h4>Panel Box Details</h4>
+          <div class="kv">
+            <span>Status</span><b id="p-status"></b>
+            <span>Operational Status</span><b id="p-op"></b>
+            <span>Burn Time</span><b id="p-burn"></b>
+            <span>Working poles</span><b id="p-poles"></b>
+          </div>
+          <div class="ctrls">
+            <button type="button" data-mode="On">On</button>
+            <button type="button" data-mode="Off">Off</button>
+            <button type="button" data-mode="LoadShedding">Load Shedding</button>
+          </div>
+          <div class="flow">
+            <div class="in-node" id="in-node">
+              <span>Incoming current</span>
+              <b id="in-a">0 A</b>
+              <small id="in-kw">0 kW</small>
+            </div>
+            <div class="stem" id="stem"></div>
+            <div class="bar" id="bar"></div>
+            <div class="outs" id="outs"></div>
+          </div>
+        </div>
+        <div>
+          <h4>Live indicators</h4>
+          <div class="tabs">
+            <button type="button" class="on" data-tab="all">All</button>
+            <button type="button" data-tab="ph1">PH1</button>
+            <button type="button" data-tab="ph2">PH2</button>
+            <button type="button" data-tab="ph3">PH3</button>
+            <button type="button" data-tab="energy">Energy</button>
+          </div>
+          <div id="tab-body"></div>
+          <div class="tab-note">Updates every 1 second</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay alarms-overlay" id="alarms-overlay">
+    <div class="popup alarms-popup">
+      <div class="popup-head">
+        <span>Alarms</span>
+        <button type="button" id="alarms-close">&times;</button>
+      </div>
+      <div class="alarms-wrap">
+        <table class="alarms-table">
+          <colgroup>
+            <col class="col-dot" />
+            <col class="col-name" />
+            <col class="col-desc" />
+            <col class="col-date" />
+            <col class="col-time" />
+            <col class="col-box" />
+            <col class="col-id" />
+            <col class="col-sn" />
+            <col class="col-st" />
+            <col class="col-grp" />
+            <col class="col-road" />
+            <col class="col-msn" />
+            <col class="col-mst" />
+            <col class="col-w" />
+            <col class="col-bt" />
+            <col class="col-flag" />
+            <col class="col-flag" />
+            <col class="col-flag" />
+          </colgroup>
+          <thead>
+            <tr class="alarms-groups">
+              <th colspan="5">Alarm</th>
+              <th colspan="4">Panel Box Details</th>
+              <th colspan="2">Location Details</th>
+              <th colspan="4">Meter Info</th>
+              <th colspan="3">Status</th>
+            </tr>
+            <tr class="alarms-cols">
+              <th></th>
+              <th>Alarm Name</th>
+              <th>Description</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Panel Box Name</th>
+              <th>Panel Box ID</th>
+              <th>Serial Number</th>
+              <th>Status</th>
+              <th>Group Name</th>
+              <th>Road Name</th>
+              <th>Serial Number</th>
+              <th>Meter Status</th>
+              <th>Energy Consumption</th>
+              <th>Burn Time</th>
+              <th>Light Failure</th>
+              <th>Meter Missing</th>
+              <th>BurnTime Exceeded</th>
+            </tr>
+          </thead>
+          <tbody id="alarms-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="leaflet.js"></script>
+  <script src="map-core.js"></script>
+  <script>
+    var currentSite = null;
+    var currentTab = "all";
+    var selectedFeeder = null;
+    var latest = null;
+    var totalsTick = 0;
+    var lastPf = -1;
+    var mapApi = null;
+
+    function pct(part, total) {
+      if (!total) return "0 (0%)";
+      return part + " (" + Math.round((part / total) * 100) + "%)";
+    }
+    function pie(el, slices) {
+      var total = slices.reduce(function (s, x) { return s + x.v; }, 0) || 1;
+      var start = 0;
+      var parts = slices.map(function (x) {
+        var a = (x.v / total) * 360;
+        var bit = x.c + " " + start + "deg " + (start + a) + "deg";
+        start += a;
+        return bit;
+      });
+      el.style.background = "conic-gradient(" + parts.join(",") + ")";
+    }
+    function setText(id, v) { document.getElementById(id).textContent = v; }
+    function n(v, d) { return Number(v).toFixed(d == null ? 1 : d); }
+    function ampTxt(v) { return Math.round(Number(v) || 0); }
+    var HOUR_LIMIT = 10;
+    var HOUR_LOW = 2;
+    var SITE_ORDER = ["HQ", "Box1", "Box2", "Box3", "Box4"];
+
+    function siteMode(s) {
+      if (!s || s.shutdown || s.control === "Off") return "Off";
+      if (s.control === "LoadShedding") return "LoadShedding";
+      return "On";
+    }
+
+    function renderHours(sites) {
+      var row = document.getElementById("hours-row");
+      if (!row || !sites) return;
+      row.innerHTML = SITE_ORDER.map(function (id) {
+        var s = sites[id];
+        if (!s) return "";
+        var hrs = Math.min(24, Math.max(0, Math.round(Number(s.dailyHours != null ? s.dailyHours : (s.burnTime || 0) / 60))));
+        var mode = siteMode(s);
+        var hourKey = hrs > HOUR_LIMIT ? "over" : hrs < HOUR_LOW ? "low" : "ok";
+        var hourState = hourKey === "over" ? "Over" : hourKey === "low" ? "Low" : "OK";
+        var modeCls = mode === "Off" ? "mode-off" : mode === "LoadShedding" ? "mode-shed" : "mode-on";
+        var modeLabel = mode === "Off" ? "Off" : mode === "LoadShedding" ? "Shed" : "On";
+        var shortName = id === "HQ" ? "HQ" : id.replace("Box", "Box ");
+        return '<div class="hour-box" data-site="' + id + '">' +
+          '<span class="hour-left"><span class="hour-name">' + shortName + "</span>" +
+          '<span class="hour-num">' + hrs + "h / " + HOUR_LIMIT + "h</span>" +
+          '<span class="hour-chip ' + hourKey + '">' + hourState + "</span></span>" +
+          '<span class="hour-chip ' + modeCls + '">' + modeLabel + "</span></div>";
+      }).join("");
+    }
+
+    function renderTotals(t) {
+      var st = t.status, op = t.operation, en = t.energy, br = t.burn, sop = t.sop;
+      var installed = st.installed || ((st.on || 0) + (st.off || 0) + (st.loadShedding || 0)) || 1;
+      setText("st-total", st.total);
+      setText("st-on", pct(st.on, installed));
+      setText("st-off", pct(st.off, installed));
+      setText("st-shed", pct(st.loadShedding || 0, installed));
+      pie(document.getElementById("pie-status"), [
+        { v: st.on, c: "#2ea44f" }, { v: st.off, c: "#d32f2f" },
+        { v: st.loadShedding || 0, c: "#8ee08a" }
+      ]);
+      setText("op-total", op.total);
+      setText("op-ok", pct(op.operational, op.total));
+      setText("op-inst", pct(op.installation, op.total));
+      setText("op-al", pct(op.maintAlarm, op.total));
+      setText("op-noal", pct(op.maintNoAlarm, op.total));
+      pie(document.getElementById("pie-op"), [
+        { v: op.operational, c: "#3dcd58" }, { v: op.installation, c: "#e3c15a" },
+        { v: op.maintAlarm, c: "#e07a3d" }, { v: op.maintNoAlarm, c: "#2f8f6b" }
+      ]);
+      setText("en-cur", en.current);
+      setText("en-last", en.last);
+      setText("en-ytd", en.ytd);
+      setText("en-top", en.topMeter);
+      setText("en-topv", en.topValue);
+      setText("br-cur", br.current);
+      setText("br-last", br.last);
+      setText("br-ytd", br.ytd);
+      setText("br-top", br.topMeter);
+      setText("br-topv", br.topValue);
+      setText("sop-name", sop.name);
+      document.getElementById("sop-act").innerHTML = sop.active + "<span>Active</span>";
+      document.getElementById("sop-esc").innerHTML = sop.escalation + "<span>In Escalation</span>";
+      document.getElementById("sop-tm").innerHTML = sop.thisMonth + "<span>Reported This Month</span>";
+      document.getElementById("sop-lm").innerHTML = sop.lastMonth + "<span>Reported Last Month</span>";
+      document.getElementById("sop-ytd").innerHTML = sop.ytd + "<span>Reported YTD</span>";
+      var sopCard = document.getElementById("sop-card");
+      if (lastPf >= 0 && sop.active > lastPf) {
+        sopCard.classList.remove("flash");
+        void sopCard.offsetWidth;
+        sopCard.classList.add("flash");
+      }
+      lastPf = sop.active;
+    }
+
+    function gauge(label, value, unit, max) {
+      var p = Math.max(0, Math.min(100, (Number(value) / (max || 1)) * 100));
+      return '<div class="gauge"><span>' + label + '</span><div class="track"><div class="fill" style="width:' + p + '%"></div></div><span class="val">' + n(value) + " " + unit + "</span></div>";
+    }
+
+    function renderTabs(s) {
+      var m = s.meter || {};
+      var rated = s.rated || {};
+      var html = "";
+      if (selectedFeeder != null && s.outgoing && s.outgoing[selectedFeeder]) {
+        var o = s.outgoing[selectedFeeder];
+        var share = (s.incoming && s.incoming.current) ? (Number(o.current) / Number(s.incoming.current)) * 100 : 0;
+        html += '<div class="phase-card">';
+        html += '<div class="phase-head"><div class="phase-badge ph1">F' + (selectedFeeder + 1) + "</div>";
+        html += "<div><b>" + o.name + "</b><span>This feeder only</span></div></div>";
+        html += gauge("Current", o.current, "A", 25);
+        html += gauge("Power", o.power, "kW", 6);
+        html += '<div class="gauge"><span>Poles</span><div></div><span class="val">' + ampTxt(o.poles != null ? o.poles : 10) + "</span></div>";
+        html += gauge("Share of incoming", share, "%", 100);
+        html += '<div class="gauge"><span>Status</span><div></div><span class="val">' + (Number(o.current) < 0.3 ? "Off" : (s.control || "On")) + "</span></div>";
+        html += "</div>";
+      } else if (currentTab === "all") {
+        html += '<div class="all-phases">';
+        ["1", "2", "3"].forEach(function (ph) {
+          html += '<div class="mini-phase"><b>PH' + ph + "</b>";
+          html += gauge("Voltage", m["ph" + ph + "Voltage"], "V", 260);
+          html += gauge("Current", m["ph" + ph + "Current"], "A", rated["i" + ph] || 40);
+          html += gauge("Power", m["ph" + ph + "Power"], "kW", rated["p" + ph] || 10);
+          html += "</div>";
+        });
+        html += "</div>";
+      } else if (currentTab === "ph1" || currentTab === "ph2" || currentTab === "ph3") {
+        var ph = currentTab === "ph1" ? "1" : currentTab === "ph2" ? "2" : "3";
+        html += '<div class="phase-card">';
+        html += '<div class="phase-head"><div class="phase-badge ' + currentTab + '">PH' + ph + "</div>";
+        html += "<div><b>Phase " + ph + "</b><span>Live voltage, current and power</span></div></div>";
+        html += gauge("Voltage", m["ph" + ph + "Voltage"], "V", 260);
+        html += gauge("Current", m["ph" + ph + "Current"], "A", rated["i" + ph] || 40);
+        html += gauge("Power", m["ph" + ph + "Power"], "kW", rated["p" + ph] || 10);
+        html += "</div>";
+      } else {
+        html += gauge("KWH", m.kwh, "kWh", 4000);
+        html += gauge("Frequency", m.frequency, "Hz", 55);
+        html += gauge("Average Voltage", m.avgVoltage, "V", 260);
+        html += gauge("Incoming Current", (s.incoming || {}).current, "A", rated.incomingA || 80);
+        html += '<div class="gauge"><span>Meter Status</span><div></div><span class="val">' + (m.meterStatus || "") + "</span></div>";
+        html += '<div class="gauge"><span>Serial Number</span><div></div><span class="val">' + (m.serialNumber || "") + "</span></div>";
+      }
+      document.getElementById("tab-body").innerHTML = html;
+    }
+
+    function setLiveTab(tab) {
+      currentTab = tab || "all";
+      selectedFeeder = null;
+      document.querySelectorAll(".tabs button").forEach(function (b) {
+        b.classList.toggle("on", b.getAttribute("data-tab") === currentTab);
+      });
+    }
+
+    function renderFlow(s) {
+      var mode = siteMode(s);
+      var node = document.getElementById("in-node");
+      node.className = "in-node" + (mode === "Off" ? " off" : mode === "LoadShedding" ? " shed-mode" : " on-mode");
+      setText("in-a", ampTxt((s.incoming || {}).current) + " A");
+      setText("in-kw", n((s.incoming || {}).power) + " kW");
+      var color = mode === "Off" ? "#d32f2f" : mode === "LoadShedding" ? "#8ee08a" : "#2ea44f";
+      document.getElementById("stem").style.background = color;
+      document.getElementById("bar").style.background = color;
+      document.getElementById("outs").innerHTML = (s.outgoing || []).map(function (o, idx) {
+        var off = mode === "Off" || Number(o.current) < 0.3;
+        var sel = selectedFeeder === idx ? " selected" : "";
+        var poles = ampTxt(o.poles != null ? o.poles : (off ? 0 : 10));
+        return '<div class="out' + (off ? " off" : "") + sel + '" data-idx="' + idx + '"><div class="drop"></div><small>' + o.name + "</small><b>" + ampTxt(o.current) + " A</b><small>" + n(o.power) + " kW</small><small>" + poles + " poles</small></div>";
+      }).join("");
+    }
+
+    function renderPopup(id, siteReadings) {
+      var s = siteReadings;
+      setText("pop-title", "SC_StreetLight_PanelBox_" + id);
+      setText("p-name", s.panelBoxName);
+      setText("p-road", s.roadName);
+      setText("p-id", s.panelBoxId);
+      setText("p-group", s.groupName);
+      setText("p-sn", s.serialNumber);
+      setText("p-status", s.status);
+      setText("p-op", s.operationalStatus);
+      var poles = s.poles || {};
+      setText("p-burn", s.burnTime + " (Minutes)");
+      var polesEl = document.getElementById("p-poles");
+      if (polesEl) polesEl.textContent = ampTxt(poles.working || 0) + " / " + ampTxt(poles.installed || 40);
+      document.querySelectorAll("#p-alarms .alarm-chip[data-alarm]").forEach(function (chip) {
+        var key = chip.getAttribute("data-alarm");
+        var on = !!(s.alarmFlags && s.alarmFlags[key]) || (s.alarms || []).indexOf(chip.textContent) >= 0;
+        chip.classList.toggle("active", on);
+      });
+      document.querySelectorAll(".ctrls button").forEach(function (btn) {
+        var mode = btn.getAttribute("data-mode");
+        btn.classList.toggle("on", mode === s.control && !s.shutdown);
+      });
+      renderFlow(s);
+      renderTabs(s);
+    }
+
+    function openSite(id, tab) {
+      currentSite = id;
+      selectedFeeder = null;
+      setLiveTab(tab || "all");
+      MapCore.selectSite(id);
+      if (latest && latest.sites && latest.sites[id]) {
+        renderPopup(id, latest.sites[id]);
+        document.getElementById("overlay").classList.add("show");
+      }
+    }
+
+    function sendMode(mode) {
+      if (!currentSite) return;
+      MapCore.setControl(currentSite, mode).then(tick);
+    }
+
+    function dbg(hypothesisId, location, message, data) {
+      // #region agent log
+      fetch("http://127.0.0.1:7652/ingest/60c29158-9c1a-48a8-93b8-02568442c36e", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Debug-Session-Id": "d93219" },
+        body: JSON.stringify({
+          sessionId: "d93219",
+          hypothesisId: hypothesisId,
+          location: location,
+          message: message,
+          data: data || {},
+          timestamp: Date.now()
+        })
+      }).catch(function () {});
+      // #endregion
+    }
+
+    function statusDot(on) {
+      return '<span class="status-dot' + (on ? " on" : "") + '"></span>';
+    }
+
+    function alarmRowsFromData(data) {
+      if (data && data.alarms && data.alarms.length) {
+        dbg("C", "map.html:alarmRowsFromData", "using API alarm rows", { count: data.alarms.length, source: "api" });
+        return data.alarms;
+      }
+      var defs = {
+        powerFailure: ["Power Failure", "Incoming supply lost or voltage low"],
+        meterMissing: ["Meter Missing", "Meter not communicating"],
+        burnTimeExceeded: ["BurnTime Exceeded", "Ran more than 10 hours today"],
+        overConsumption: ["Over Consumption", "Load above rated kW"]
+      };
+      var when = {
+        "HQ|burnTimeExceeded": ["2026-09-15", "08:12:33"],
+        "Box1|powerFailure": ["2026-09-15", "09:04:18"],
+        "Box1|burnTimeExceeded": ["2026-09-15", "07:41:02"],
+        "Box2|burnTimeExceeded": ["2026-09-15", "10:22:55"],
+        "Box4|meterMissing": ["2026-09-14", "22:16:09"]
+      };
+      var rows = [];
+      var sites = (data && data.sites) || {};
+      Object.keys(sites).forEach(function (sid) {
+        var s = sites[sid] || {};
+        var flags = s.alarmFlags || {};
+        var meter = s.meter || {};
+        Object.keys(defs).forEach(function (key) {
+          if (!flags[key]) return;
+          var w = when[sid + "|" + key] || ["2026-09-15", "12:00:00"];
+          rows.push({
+            siteId: sid,
+            alarmName: defs[key][0],
+            description: defs[key][1],
+            date: w[0],
+            time: w[1],
+            alarmStatus: "Active",
+            panelBoxName: s.panelBoxName || sid,
+            panelBoxId: s.panelBoxId || "",
+            serialNumber: s.serialNumber || "",
+            status: s.status || "",
+            groupName: s.groupName || "",
+            roadName: s.roadName || "",
+            meterSerial: meter.serialNumber || "",
+            meterStatus: meter.meterStatus || "",
+            energyW: Math.round(Number((s.incoming || {}).power || 0) * 1000),
+            burnTime: Math.round(Number(s.burnTime || 0)),
+            lightFailure: !!flags.powerFailure,
+            meterMissing: !!flags.meterMissing,
+            burnTimeExceeded: !!flags.burnTimeExceeded
+          });
+        });
+      });
+      dbg("C", "map.html:alarmRowsFromData", "built alarm rows from site flags", { count: rows.length, source: "fallback" });
+      return rows;
+    }
+
+    function renderAlarms(rows) {
+      rows = rows || [];
+      var body = document.getElementById("alarms-body");
+      body.innerHTML = rows.map(function (r) {
+        return "<tr>" +
+          "<td>" + statusDot(r.alarmStatus === "Active") + "</td>" +
+          '<td class="wrap">' + (r.alarmName || "") + "</td>" +
+          '<td class="wrap">' + (r.description || "") + "</td>" +
+          "<td>" + (r.date || "") + "</td>" +
+          "<td>" + (r.time || "") + "</td>" +
+          '<td class="wrap">' + (r.panelBoxName || "") + "</td>" +
+          "<td>" + (r.panelBoxId || "") + "</td>" +
+          "<td>" + (r.serialNumber || "") + "</td>" +
+          "<td>" + (r.status || "") + "</td>" +
+          '<td class="wrap">' + (r.groupName || "") + "</td>" +
+          '<td class="wrap">' + (r.roadName || "") + "</td>" +
+          "<td>" + (r.meterSerial || "") + "</td>" +
+          "<td>" + (r.meterStatus || "") + "</td>" +
+          "<td>" + (r.energyW != null ? r.energyW + " W" : "") + "</td>" +
+          "<td>" + (r.burnTime != null ? r.burnTime + " Min" : "") + "</td>" +
+          "<td>" + statusDot(!!r.lightFailure) + "</td>" +
+          "<td>" + statusDot(!!r.meterMissing) + "</td>" +
+          "<td>" + statusDot(!!r.burnTimeExceeded) + "</td>" +
+          "</tr>";
+      }).join("") || '<tr><td colspan="18">No active alarms</td></tr>';
+      // #region agent log
+      var first = rows[0] || {};
+      dbg("B", "map.html:renderAlarms", "alarms table rendered", {
+        count: rows.length,
+        overlayZ: window.getComputedStyle(document.getElementById("alarms-overlay")).zIndex,
+        overlayShown: document.getElementById("alarms-overlay").classList.contains("show"),
+        hasPanelAttrs: !!(first.panelBoxName && first.panelBoxId && first.roadName && first.meterSerial),
+        hasWhen: !!(first.date && first.time),
+        lightFailure: first.lightFailure,
+        cols: Object.keys(first)
+      });
+      dbg("D", "map.html:renderAlarms", "status circles", {
+        lightFailure: first.lightFailure,
+        meterMissing: first.meterMissing,
+        burnTimeExceeded: first.burnTimeExceeded
+      });
+      // #endregion
+    }
+
+    function openAlarms() {
+      renderAlarms(alarmRowsFromData(latest));
+      document.getElementById("alarms-overlay").classList.add("show");
+      // #region agent log
+      dbg("A", "map.html:openAlarms", "alarms overlay opened", {
+        shown: document.getElementById("alarms-overlay").classList.contains("show"),
+        z: window.getComputedStyle(document.getElementById("alarms-overlay")).zIndex,
+        rowCount: ((latest && latest.alarms) || []).length
+      });
+      dbg("E", "map.html:openAlarms", "overlay z-index", {
+        z: window.getComputedStyle(document.getElementById("alarms-overlay")).zIndex
+      });
+      var pop = document.querySelector(".alarms-popup");
+      var wrap = document.querySelector(".alarms-wrap");
+      var table = document.querySelector(".alarms-table");
+      var headers = Array.prototype.map.call(table.querySelectorAll("thead tr.alarms-cols th"), function (th) {
+        return th.textContent.trim();
+      });
+      var groups = Array.prototype.map.call(table.querySelectorAll("thead tr.alarms-groups th"), function (th) {
+        return th.textContent.trim();
+      });
+      dbg("F", "map.html:openAlarms", "popup size vs viewport", {
+        runId: "post-fix",
+        popupW: pop.offsetWidth,
+        popupH: pop.offsetHeight,
+        vw: window.innerWidth,
+        vh: window.innerHeight,
+        fitW: pop.offsetWidth >= window.innerWidth * 0.95
+      });
+      dbg("G", "map.html:openAlarms", "table overflow", {
+        runId: "post-fix",
+        tableScrollW: table.scrollWidth,
+        wrapClientW: wrap.clientWidth,
+        overflowX: table.scrollWidth > wrap.clientWidth + 2
+      });
+      dbg("H", "map.html:openAlarms", "column headers", {
+        runId: "post-fix",
+        groups: groups,
+        headers: headers,
+        headerCount: headers.length
+      });
+      var descTd = document.querySelector("#alarms-body tr td:nth-child(3)");
+      var nameTd = document.querySelector("#alarms-body tr td:nth-child(2)");
+      var boxTd = document.querySelector("#alarms-body tr td:nth-child(6)");
+      function clipInfo(el) {
+        if (!el) return null;
+        return {
+          text: el.textContent,
+          clientW: el.clientWidth,
+          scrollW: el.scrollWidth,
+          clipped: el.scrollWidth > el.clientWidth + 1
+        };
+      }
+      dbg("I", "map.html:openAlarms", "description and name clip", {
+        runId: "post-fix",
+        desc: clipInfo(descTd),
+        name: clipInfo(nameTd),
+        box: clipInfo(boxTd)
+      });
+      // #endregion
+    }
+
+    mapApi = MapCore.createHqMap("map", { onPinClick: openSite });
+    document.getElementById("pop-close").onclick = function () {
+      document.getElementById("overlay").classList.remove("show");
+      MapCore.selectSite("");
+    };
+    document.getElementById("overlay").addEventListener("click", function (e) {
+      if (e.target.id === "overlay") document.getElementById("pop-close").click();
+    });
+    document.querySelectorAll(".ctrls button").forEach(function (btn) {
+      btn.onclick = function () {
+        sendMode(btn.getAttribute("data-mode"));
+      };
+    });
+    document.getElementById("btn-alarms").onclick = function () { openAlarms(); };
+    document.getElementById("alarms-close").onclick = function () {
+      document.getElementById("alarms-overlay").classList.remove("show");
+    };
+    document.getElementById("alarms-overlay").addEventListener("click", function (e) {
+      if (e.target.id === "alarms-overlay") document.getElementById("alarms-close").click();
+    });
+    document.querySelectorAll(".tabs button").forEach(function (btn) {
+      btn.onclick = function () {
+        selectedFeeder = null;
+        currentTab = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tabs button").forEach(function (b) {
+          b.classList.toggle("on", b === btn);
+        });
+        if (currentSite && latest && latest.sites[currentSite]) {
+          renderFlow(latest.sites[currentSite]);
+          renderTabs(latest.sites[currentSite]);
+        }
+      };
+    });
+    document.getElementById("outs").addEventListener("click", function (e) {
+      var el = e.target.closest(".out");
+      if (!el || !currentSite) return;
+      selectedFeeder = parseInt(el.getAttribute("data-idx"), 10);
+      document.querySelectorAll(".tabs button").forEach(function (b) { b.classList.remove("on"); });
+      if (latest && latest.sites[currentSite]) {
+        renderFlow(latest.sites[currentSite]);
+        renderTabs(latest.sites[currentSite]);
+      }
+    });
+
+    function tick() {
+      MapCore.fetchReadings().then(function (data) {
+        latest = data;
+        totalsTick += 1;
+        try { renderHours(data.sites || {}); } catch (e) {}
+        if (mapApi && mapApi.setPinModes) mapApi.setPinModes(data.sites || {});
+        if (data.totals) renderTotals(data.totals);
+        if (document.getElementById("alarms-overlay").classList.contains("show")) {
+          renderAlarms(alarmRowsFromData(data));
+        }
+        if (currentSite && data.sites[currentSite] && document.getElementById("overlay").classList.contains("show")) {
+          renderPopup(currentSite, data.sites[currentSite]);
+        }
+      }).catch(function () {});
+    }
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,817 @@
+{
+  "source": "demo",
+  "updated": "2026-12-10T13:57:56",
+  "selectedSite": "",
+  "totals": {
+    "status": {
+      "total": 200,
+      "on": 200,
+      "off": 0,
+      "dim1": 1,
+      "dim2": 1,
+      "scenario": 0,
+      "installed": 200,
+      "loadShedding": 0
+    },
+    "operation": {
+      "total": 5,
+      "operational": 0,
+      "installation": 0,
+      "maintAlarm": 1,
+      "maintNoAlarm": 4
+    },
+    "energy": {
+      "current": 25384,
+      "last": 1814,
+      "ytd": 21984,
+      "topMeter": "Schneider Electric HQ",
+      "topValue": 6400
+    },
+    "burn": {
+      "current": 883,
+      "last": 6924,
+      "ytd": 84300,
+      "topMeter": "Schneider Electric HQ",
+      "topValue": 12216
+    },
+    "sop": {
+      "name": "Power Failure",
+      "active": 0,
+      "escalation": 0,
+      "thisMonth": 0,
+      "lastMonth": 0,
+      "ytd": 2
+    },
+    "jump": {
+      "On": "HQ",
+      "burnTimeExceeded": "HQ",
+      "maintNoAlarm": "HQ",
+      "meterMissing": "Box4",
+      "maintAlarm": "Box4",
+      "energy": "HQ",
+      "burn": "HQ"
+    }
+  },
+  "sites": {
+    "HQ": {
+      "panelBoxName": "Schneider Electric HQ",
+      "panelBoxId": "SE-HQ-0001",
+      "serialNumber": "SCH-CAI-0001",
+      "roadName": "90th Street",
+      "groupName": "New Cairo",
+      "alarms": [
+        "BurnTime Exceeded"
+      ],
+      "status": "On",
+      "operationalStatus": "BurnTime Exceeded",
+      "burnTime": 12216,
+      "control": "On",
+      "incoming": {
+        "current": 79,
+        "power": 18.98
+      },
+      "outgoing": [
+        {
+          "id": "out1",
+          "name": "Feeder 1",
+          "current": 22,
+          "power": 5.07,
+          "poles": 10
+        },
+        {
+          "id": "out2",
+          "name": "Feeder 2",
+          "current": 19,
+          "power": 4.57,
+          "poles": 10
+        },
+        {
+          "id": "out3",
+          "name": "Feeder 3",
+          "current": 19,
+          "power": 4.32,
+          "poles": 10
+        },
+        {
+          "id": "out4",
+          "name": "Feeder 4",
+          "current": 22,
+          "power": 4.97,
+          "poles": 10
+        }
+      ],
+      "rated": {
+        "incomingA": 80,
+        "incomingKw": 18.4,
+        "outA": [
+          22,
+          20,
+          19,
+          21
+        ],
+        "outKw": [
+          5.1,
+          4.6,
+          4.4,
+          4.8
+        ],
+        "v1": 240,
+        "v2": 236,
+        "v3": 245,
+        "i1": 31,
+        "i2": 25,
+        "i3": 25,
+        "p1": 7.4,
+        "p2": 5.9,
+        "p3": 6.1
+      },
+      "meter": {
+        "meterStatus": "OK",
+        "serialNumber": "A009784",
+        "kwh": 6399.96,
+        "avgVoltage": 239.7,
+        "avgCurrent": 79,
+        "frequency": 50,
+        "ph1Voltage": 239.8,
+        "ph2Voltage": 235.0,
+        "ph3Voltage": 244.4,
+        "ph1Current": 31,
+        "ph2Current": 25,
+        "ph3Current": 25,
+        "ph1Power": 7.4,
+        "ph2Power": 5.9,
+        "ph3Power": 6.1
+      },
+      "shutdown": false,
+      "alarmFlags": {
+        "powerFailure": false,
+        "meterMissing": false,
+        "burnTimeExceeded": true,
+        "overConsumption": false
+      },
+      "scenarioActive": false,
+      "loadShedding": false,
+      "poles": {
+        "installed": 40,
+        "working": 40,
+        "perFeeder": 10,
+        "feeders": 4
+      },
+      "dailyHours": 20,
+      "dailyHoursLimit": 10,
+      "dailyHoursState": "Over",
+      "_sid": "HQ",
+      "alarmEvents": {
+        "burnTimeExceeded": {
+          "name": "BurnTime Exceeded",
+          "description": "Ran more than 10 hours today",
+          "date": "2026-09-15",
+          "time": "08:12:33",
+          "status": "Active"
+        },
+        "powerFailure": {
+          "name": "Power Failure",
+          "description": "Incoming supply lost or voltage low",
+          "date": "2026-09-28",
+          "time": "15:28:48",
+          "status": "Cleared"
+        }
+      }
+    },
+    "Box1": {
+      "panelBoxName": "Electricity Box 1",
+      "panelBoxId": "SE-BOX-01",
+      "serialNumber": "SCH-BX-1001",
+      "roadName": "90th Street North",
+      "groupName": "New Cairo",
+      "alarms": [
+        "BurnTime Exceeded"
+      ],
+      "status": "On",
+      "operationalStatus": "BurnTime Exceeded",
+      "burnTime": 7123,
+      "control": "On",
+      "incoming": {
+        "current": 60,
+        "power": 14.23
+      },
+      "outgoing": [
+        {
+          "id": "out1",
+          "name": "Feeder 1",
+          "current": 16,
+          "power": 3.65,
+          "poles": 10
+        },
+        {
+          "id": "out2",
+          "name": "Feeder 2",
+          "current": 15,
+          "power": 3.47,
+          "poles": 10
+        },
+        {
+          "id": "out3",
+          "name": "Feeder 3",
+          "current": 15,
+          "power": 3.31,
+          "poles": 10
+        },
+        {
+          "id": "out4",
+          "name": "Feeder 4",
+          "current": 15,
+          "power": 3.43,
+          "poles": 10
+        }
+      ],
+      "rated": {
+        "incomingA": 60,
+        "incomingKw": 13.8,
+        "outA": [
+          16,
+          15,
+          14,
+          15
+        ],
+        "outKw": [
+          3.7,
+          3.4,
+          3.2,
+          3.5
+        ],
+        "v1": 238,
+        "v2": 234,
+        "v3": 241,
+        "i1": 22,
+        "i2": 20,
+        "i3": 21,
+        "p1": 5.2,
+        "p2": 4.7,
+        "p3": 5.0
+      },
+      "meter": {
+        "meterStatus": "OK",
+        "serialNumber": "A101221",
+        "kwh": 4096.07,
+        "avgVoltage": 238.5,
+        "avgCurrent": 60,
+        "frequency": 50,
+        "ph1Voltage": 238.3,
+        "ph2Voltage": 235.1,
+        "ph3Voltage": 242.0,
+        "ph1Current": 22,
+        "ph2Current": 20,
+        "ph3Current": 21,
+        "ph1Power": 5.2,
+        "ph2Power": 4.7,
+        "ph3Power": 5.0
+      },
+      "shutdown": false,
+      "alarmFlags": {
+        "powerFailure": false,
+        "meterMissing": false,
+        "burnTimeExceeded": true,
+        "overConsumption": false
+      },
+      "scenarioActive": false,
+      "loadShedding": false,
+      "poles": {
+        "installed": 40,
+        "working": 40,
+        "perFeeder": 10,
+        "feeders": 4
+      },
+      "dailyHours": 10,
+      "dailyHoursLimit": 10,
+      "dailyHoursState": "OK",
+      "_sid": "Box1",
+      "alarmEvents": {
+        "powerFailure": {
+          "name": "Power Failure",
+          "description": "Incoming supply lost or voltage low",
+          "date": "2026-09-15",
+          "time": "09:04:18",
+          "status": "Cleared"
+        },
+        "burnTimeExceeded": {
+          "name": "BurnTime Exceeded",
+          "description": "Ran more than 10 hours today",
+          "date": "2026-09-15",
+          "time": "07:41:02",
+          "status": "Active"
+        }
+      }
+    },
+    "Box2": {
+      "panelBoxName": "Electricity Box 2",
+      "panelBoxId": "SE-BOX-02",
+      "serialNumber": "SCH-BX-1002",
+      "roadName": "90th Street East",
+      "groupName": "New Cairo",
+      "alarms": [
+        "BurnTime Exceeded"
+      ],
+      "status": "On",
+      "operationalStatus": "BurnTime Exceeded",
+      "burnTime": 11705,
+      "control": "On",
+      "incoming": {
+        "current": 55,
+        "power": 12.82
+      },
+      "outgoing": [
+        {
+          "id": "out1",
+          "name": "Feeder 1",
+          "current": 15,
+          "power": 3.29,
+          "poles": 10
+        },
+        {
+          "id": "out2",
+          "name": "Feeder 2",
+          "current": 14,
+          "power": 3.08,
+          "poles": 10
+        },
+        {
+          "id": "out3",
+          "name": "Feeder 3",
+          "current": 13,
+          "power": 2.93,
+          "poles": 10
+        },
+        {
+          "id": "out4",
+          "name": "Feeder 4",
+          "current": 14,
+          "power": 3.22,
+          "poles": 10
+        }
+      ],
+      "rated": {
+        "incomingA": 55,
+        "incomingKw": 12.6,
+        "outA": [
+          15,
+          14,
+          13,
+          14
+        ],
+        "outKw": [
+          3.4,
+          3.2,
+          3.0,
+          3.2
+        ],
+        "v1": 239,
+        "v2": 235,
+        "v3": 242,
+        "i1": 20,
+        "i2": 18,
+        "i3": 19,
+        "p1": 4.8,
+        "p2": 4.2,
+        "p3": 4.6
+      },
+      "meter": {
+        "meterStatus": "OK",
+        "serialNumber": "A101222",
+        "kwh": 5913.16,
+        "avgVoltage": 238.5,
+        "avgCurrent": 55,
+        "frequency": 50,
+        "ph1Voltage": 239.0,
+        "ph2Voltage": 235.0,
+        "ph3Voltage": 241.3,
+        "ph1Current": 20,
+        "ph2Current": 18,
+        "ph3Current": 19,
+        "ph1Power": 4.8,
+        "ph2Power": 4.2,
+        "ph3Power": 4.6
+      },
+      "shutdown": false,
+      "alarmFlags": {
+        "powerFailure": false,
+        "meterMissing": false,
+        "burnTimeExceeded": true,
+        "overConsumption": false
+      },
+      "scenarioActive": false,
+      "loadShedding": false,
+      "poles": {
+        "installed": 40,
+        "working": 40,
+        "perFeeder": 10,
+        "feeders": 4
+      },
+      "dailyHours": 20,
+      "dailyHoursLimit": 10,
+      "dailyHoursState": "Over",
+      "_sid": "Box2",
+      "alarmEvents": {
+        "burnTimeExceeded": {
+          "name": "BurnTime Exceeded",
+          "description": "Ran more than 10 hours today",
+          "date": "2026-09-15",
+          "time": "10:22:55",
+          "status": "Active"
+        },
+        "powerFailure": {
+          "name": "Power Failure",
+          "description": "Incoming supply lost or voltage low",
+          "date": "2026-09-30",
+          "time": "14:18:01",
+          "status": "Cleared"
+        }
+      }
+    },
+    "Box3": {
+      "panelBoxName": "Electricity Box 3",
+      "panelBoxId": "SE-BOX-03",
+      "serialNumber": "SCH-BX-1003",
+      "roadName": "South Service Lane",
+      "groupName": "New Cairo",
+      "alarms": [
+        "BurnTime Exceeded"
+      ],
+      "status": "On",
+      "operationalStatus": "BurnTime Exceeded",
+      "burnTime": 11769,
+      "control": "On",
+      "incoming": {
+        "current": 57,
+        "power": 12.23
+      },
+      "outgoing": [
+        {
+          "id": "out1",
+          "name": "Feeder 1",
+          "current": 15,
+          "power": 3.42,
+          "poles": 10
+        },
+        {
+          "id": "out2",
+          "name": "Feeder 2",
+          "current": 14,
+          "power": 3.25,
+          "poles": 10
+        },
+        {
+          "id": "out3",
+          "name": "Feeder 3",
+          "current": 13,
+          "power": 3.08,
+          "poles": 10
+        },
+        {
+          "id": "out4",
+          "name": "Feeder 4",
+          "current": 14,
+          "power": 3.16,
+          "poles": 10
+        }
+      ],
+      "rated": {
+        "incomingA": 55,
+        "incomingKw": 12.6,
+        "outA": [
+          15,
+          14,
+          13,
+          14
+        ],
+        "outKw": [
+          3.4,
+          3.2,
+          3.0,
+          3.2
+        ],
+        "v1": 237,
+        "v2": 233,
+        "v3": 240,
+        "i1": 19,
+        "i2": 17,
+        "i3": 18,
+        "p1": 4.5,
+        "p2": 4.0,
+        "p3": 4.3
+      },
+      "meter": {
+        "meterStatus": "OK",
+        "serialNumber": "A101223",
+        "kwh": 4950.04,
+        "avgVoltage": 236.9,
+        "avgCurrent": 57,
+        "frequency": 50,
+        "ph1Voltage": 236.5,
+        "ph2Voltage": 233.9,
+        "ph3Voltage": 240.4,
+        "ph1Current": 19,
+        "ph2Current": 17,
+        "ph3Current": 18,
+        "ph1Power": 4.5,
+        "ph2Power": 4.0,
+        "ph3Power": 4.3
+      },
+      "shutdown": false,
+      "alarmFlags": {
+        "powerFailure": false,
+        "meterMissing": false,
+        "burnTimeExceeded": true,
+        "overConsumption": false
+      },
+      "scenarioActive": false,
+      "loadShedding": false,
+      "poles": {
+        "installed": 40,
+        "working": 40,
+        "perFeeder": 10,
+        "feeders": 4
+      },
+      "dailyHours": 5,
+      "dailyHoursLimit": 10,
+      "dailyHoursState": "OK",
+      "_sid": "Box3",
+      "alarmEvents": {
+        "burnTimeExceeded": {
+          "name": "BurnTime Exceeded",
+          "description": "Ran more than 10 hours today",
+          "date": "2026-09-16",
+          "time": "15:41:31",
+          "status": "Active"
+        },
+        "powerFailure": {
+          "name": "Power Failure",
+          "description": "Incoming supply lost or voltage low",
+          "date": "2026-10-01",
+          "time": "14:48:27",
+          "status": "Cleared"
+        }
+      }
+    },
+    "Box4": {
+      "panelBoxName": "Electricity Box 4",
+      "panelBoxId": "SE-BOX-04",
+      "serialNumber": "SCH-BX-1004",
+      "roadName": "West Access Road",
+      "groupName": "New Cairo",
+      "alarms": [
+        "Meter Missing",
+        "BurnTime Exceeded"
+      ],
+      "status": "On",
+      "operationalStatus": "Meter Missing",
+      "burnTime": 10183,
+      "control": "On",
+      "incoming": {
+        "current": 48,
+        "power": 11.47
+      },
+      "outgoing": [
+        {
+          "id": "out1",
+          "name": "Feeder 1",
+          "current": 13,
+          "power": 2.9,
+          "poles": 10
+        },
+        {
+          "id": "out2",
+          "name": "Feeder 2",
+          "current": 12,
+          "power": 2.71,
+          "poles": 10
+        },
+        {
+          "id": "out3",
+          "name": "Feeder 3",
+          "current": 12,
+          "power": 2.88,
+          "poles": 10
+        },
+        {
+          "id": "out4",
+          "name": "Feeder 4",
+          "current": 13,
+          "power": 3.03,
+          "poles": 10
+        }
+      ],
+      "rated": {
+        "incomingA": 50,
+        "incomingKw": 11.5,
+        "outA": [
+          13,
+          12,
+          12,
+          13
+        ],
+        "outKw": [
+          3.0,
+          2.8,
+          2.8,
+          3.0
+        ],
+        "v1": 236,
+        "v2": 232,
+        "v3": 239,
+        "i1": 18,
+        "i2": 16,
+        "i3": 17,
+        "p1": 4.2,
+        "p2": 3.7,
+        "p3": 4.0
+      },
+      "meter": {
+        "meterStatus": "MISSING",
+        "kwh": 4024.94,
+        "avgVoltage": 236.0,
+        "avgCurrent": 48,
+        "frequency": 50,
+        "ph1Voltage": 236.6,
+        "ph2Voltage": 232.7,
+        "ph3Voltage": 238.7,
+        "ph1Current": 18,
+        "ph2Current": 16,
+        "ph3Current": 17,
+        "ph1Power": 4.2,
+        "ph2Power": 3.7,
+        "ph3Power": 4.0
+      },
+      "alarmFlags": {
+        "powerFailure": false,
+        "meterMissing": true,
+        "burnTimeExceeded": true,
+        "overConsumption": false
+      },
+      "scenarioActive": false,
+      "shutdown": false,
+      "loadShedding": false,
+      "poles": {
+        "installed": 40,
+        "working": 40,
+        "perFeeder": 10,
+        "feeders": 4
+      },
+      "dailyHours": 10,
+      "dailyHoursLimit": 10,
+      "dailyHoursState": "OK",
+      "_sid": "Box4",
+      "alarmEvents": {
+        "meterMissing": {
+          "name": "Meter Missing",
+          "description": "Meter not communicating",
+          "date": "2026-09-14",
+          "time": "22:16:09",
+          "status": "Active"
+        },
+        "burnTimeExceeded": {
+          "name": "BurnTime Exceeded",
+          "description": "Ran more than 10 hours today",
+          "date": "2026-09-16",
+          "time": "15:41:31",
+          "status": "Active"
+        },
+        "powerFailure": {
+          "name": "Power Failure",
+          "description": "Incoming supply lost or voltage low",
+          "date": "2026-10-01",
+          "time": "14:55:43",
+          "status": "Cleared"
+        }
+      }
+    }
+  },
+  "alarms": [
+    {
+      "siteId": "HQ",
+      "alarmName": "BurnTime Exceeded",
+      "description": "Ran more than 10 hours today",
+      "date": "2026-09-15",
+      "time": "08:12:33",
+      "alarmStatus": "Active",
+      "panelBoxName": "Schneider Electric HQ",
+      "panelBoxId": "SE-HQ-0001",
+      "serialNumber": "SCH-CAI-0001",
+      "status": "On",
+      "groupName": "New Cairo",
+      "roadName": "90th Street",
+      "meterSerial": "A009784",
+      "meterStatus": "OK",
+      "energyW": 18980,
+      "burnTime": 12216,
+      "lightFailure": false,
+      "meterMissing": false,
+      "burnTimeExceeded": true
+    },
+    {
+      "siteId": "Box1",
+      "alarmName": "BurnTime Exceeded",
+      "description": "Ran more than 10 hours today",
+      "date": "2026-09-15",
+      "time": "07:41:02",
+      "alarmStatus": "Active",
+      "panelBoxName": "Electricity Box 1",
+      "panelBoxId": "SE-BOX-01",
+      "serialNumber": "SCH-BX-1001",
+      "status": "On",
+      "groupName": "New Cairo",
+      "roadName": "90th Street North",
+      "meterSerial": "A101221",
+      "meterStatus": "OK",
+      "energyW": 14230,
+      "burnTime": 7123,
+      "lightFailure": false,
+      "meterMissing": false,
+      "burnTimeExceeded": true
+    },
+    {
+      "siteId": "Box2",
+      "alarmName": "BurnTime Exceeded",
+      "description": "Ran more than 10 hours today",
+      "date": "2026-09-15",
+      "time": "10:22:55",
+      "alarmStatus": "Active",
+      "panelBoxName": "Electricity Box 2",
+      "panelBoxId": "SE-BOX-02",
+      "serialNumber": "SCH-BX-1002",
+      "status": "On",
+      "groupName": "New Cairo",
+      "roadName": "90th Street East",
+      "meterSerial": "A101222",
+      "meterStatus": "OK",
+      "energyW": 12820,
+      "burnTime": 11705,
+      "lightFailure": false,
+      "meterMissing": false,
+      "burnTimeExceeded": true
+    },
+    {
+      "siteId": "Box3",
+      "alarmName": "BurnTime Exceeded",
+      "description": "Ran more than 10 hours today",
+      "date": "2026-09-16",
+      "time": "15:41:31",
+      "alarmStatus": "Active",
+      "panelBoxName": "Electricity Box 3",
+      "panelBoxId": "SE-BOX-03",
+      "serialNumber": "SCH-BX-1003",
+      "status": "On",
+      "groupName": "New Cairo",
+      "roadName": "South Service Lane",
+      "meterSerial": "A101223",
+      "meterStatus": "OK",
+      "energyW": 12230,
+      "burnTime": 11769,
+      "lightFailure": false,
+      "meterMissing": false,
+      "burnTimeExceeded": true
+    },
+    {
+      "siteId": "Box4",
+      "alarmName": "Meter Missing",
+      "description": "Meter not communicating",
+      "date": "2026-09-14",
+      "time": "22:16:09",
+      "alarmStatus": "Active",
+      "panelBoxName": "Electricity Box 4",
+      "panelBoxId": "SE-BOX-04",
+      "serialNumber": "SCH-BX-1004",
+      "status": "On",
+      "groupName": "New Cairo",
+      "roadName": "West Access Road",
+      "meterSerial": "",
+      "meterStatus": "MISSING",
+      "energyW": 11470,
+      "burnTime": 10183,
+      "lightFailure": false,
+      "meterMissing": true,
+      "burnTimeExceeded": true
+    },
+    {
+      "siteId": "Box4",
+      "alarmName": "BurnTime Exceeded",
+      "description": "Ran more than 10 hours today",
+      "date": "2026-09-16",
+      "time": "15:41:31",
+      "alarmStatus": "Active",
+      "panelBoxName": "Electricity Box 4",
+      "panelBoxId": "SE-BOX-04",
+      "serialNumber": "SCH-BX-1004",
+      "status": "On",
+      "groupName": "New Cairo",
+      "roadName": "West Access Road",
+      "meterSerial": "",
+      "meterStatus": "MISSING",
+      "energyW": 11470,
+      "burnTime": 10183,
+      "lightFailure": false,
+      "meterMissing": true,
+      "burnTimeExceeded": true
+    }
+  ]
+}

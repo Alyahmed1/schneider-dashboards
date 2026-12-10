@@ -541,3 +541,66 @@ h2, h3, h4 { font-weight: 600; }
 .findings { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .findings > div { display: flex; flex-direction: column; gap: 1px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 9px; background: rgba(11,28,46,.6); min-width: 0; }
 .findings span { font-size: 11px; color: var(--muted); } .findings b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .findings em { font-style: normal; font-size: 11.5px; color: #c5d8e8; }
+
+/* ═════════ tab-open motion, same style as the water network dashboards ═════════
+   Everything enters once when a tab opens. Fill mode "backwards" only holds the first frame during the delay,
+   so afterwards the page is just the normal page. Reduced-motion users get none of it (rule at the bottom). */
+@keyframes mrise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes mpop { from { opacity: 0; transform: scale(.94); } }
+@keyframes mslide { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes mgrow { from { transform: scaleX(0); } }
+@keyframes garc { from { stroke-dasharray: 0 400; } }
+@keyframes piein { from { opacity: 0; transform: rotate(-110deg) scale(.55); } }
+@keyframes mfade { from { opacity: 0; } }
+:root { --ease: cubic-bezier(.22, 1, .36, 1); }
+
+.panel { animation: mfade .2s ease backwards; }
+
+/* KPI tiles pop in one after another */
+.kpi-row > .kpi, .util-tiles > * { animation: mpop .4s var(--ease) backwards; }
+.kpi-row > .kpi:nth-child(1), .util-tiles > :nth-child(1) { animation-delay: 0ms; }
+.kpi-row > .kpi:nth-child(2), .util-tiles > :nth-child(2) { animation-delay: 60ms; }
+.kpi-row > .kpi:nth-child(3), .util-tiles > :nth-child(3) { animation-delay: 120ms; }
+.kpi-row > .kpi:nth-child(4) { animation-delay: 180ms; }
+.kpi-row > .kpi:nth-child(5) { animation-delay: 240ms; }
+
+/* panels rise, staggered */
+.fit-body > *, .twin-left > *, .twin-right > *, .col > *, .col1 > *, .cctv-side > *, .park-side > * { animation: mrise .55s var(--ease) backwards; }
+.fit-body > :nth-child(1), .twin-left > :nth-child(1), .twin-right > :nth-child(1), .col > :nth-child(1), .col1 > :nth-child(1), .cctv-side > :nth-child(1), .park-side > :nth-child(1) { animation-delay: 200ms; }
+.fit-body > :nth-child(2), .twin-left > :nth-child(2), .twin-right > :nth-child(2), .col > :nth-child(2), .col1 > :nth-child(2), .cctv-side > :nth-child(2), .park-side > :nth-child(2) { animation-delay: 270ms; }
+.fit-body > :nth-child(3) { animation-delay: 340ms; }
+.fit-body > :nth-child(4) { animation-delay: 410ms; }
+.subtabs, .strip, .fit > .chips { animation: mrise .5s var(--ease) backwards .1s; }
+
+/* list rows slide in */
+.events li, .alarms li, .gates li, .levels > .level, .chain-n, .pc, .findings > div, .frow { animation: mslide .4s var(--ease) backwards; }
+:is(.events li, .alarms li, .gates li, .levels > .level, .chain-n, .pc, .findings > div, .frow):nth-child(1) { animation-delay: 320ms; }
+:is(.events li, .alarms li, .gates li, .levels > .level, .chain-n, .pc, .findings > div, .frow):nth-child(2) { animation-delay: 380ms; }
+:is(.events li, .alarms li, .gates li, .levels > .level, .chain-n, .pc, .findings > div, .frow):nth-child(3) { animation-delay: 440ms; }
+:is(.events li, .alarms li, .gates li, .levels > .level, .chain-n, .pc, .findings > div, .frow):nth-child(4) { animation-delay: 500ms; }
+:is(.events li, .alarms li, .gates li, .levels > .level, .chain-n, .pc, .findings > div, .frow):nth-child(n+5) { animation-delay: 560ms; }
+
+/* subsystem tiles and heat cells pop in */
+.tile { animation: mpop .4s var(--ease) backwards; }
+.tile:nth-child(odd) { animation-delay: 350ms; } .tile:nth-child(even) { animation-delay: 410ms; }
+.heat-c { animation: mpop .4s var(--ease) backwards; animation-delay: calc(300ms + var(--n, 0) * 14ms); }
+
+/* bars, gauges and rings start empty and grow to their value */
+.meter-f { transform-origin: left; animation: mgrow .9s var(--ease) backwards .35s; }
+.gauge-arc { animation: garc 1s var(--ease) backwards .35s; }
+.donut-c { animation: piein .9s var(--ease) backwards .5s; }
+.ftrack.bar > i { transform-origin: left; animation: mgrow .9s var(--ease) backwards .4s; }
+
+/* charts and process diagrams enter as one piece; the 3D building fades up */
+.fill, .multi { animation: mpop .6s var(--ease) backwards .25s; }
+.pid { animation: mpop .6s var(--ease) backwards .25s; }
+.lsmap, .lot-wrap { animation: mpop .6s var(--ease) backwards .25s; }
+.twin-canvas { animation: mfade .9s ease backwards .25s; }
+
+/* hover feedback */
+.card { transition: border-color .2s; } .card:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.sys-card:hover, .tile:hover, .util-tile:hover { transform: translateY(-2px); }
+.subnav button, .tabs button, .subtabs button, .chips button, .btn { transition: background .2s ease, border-color .2s ease, color .2s ease, transform .12s ease; }
+.subnav button:active, .tabs button:active, .btn:active, .util-tile:active { transform: scale(.97); }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

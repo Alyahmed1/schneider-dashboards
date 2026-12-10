@@ -60,7 +60,7 @@ function DataCenter() {
         </Card>
         <Card title="Rack temperatures (°C)">
           <div className="heat">
-            {racks.map((t, i) => (<div key={i} className="heat-c" style={{ background: heat(t) }} title={`Rack ${i + 1}: ${t.toFixed(1)} °C`}>{t.toFixed(0)}</div>))}
+            {racks.map((t, i) => (<div key={i} className="heat-c" style={{ background: heat(t), ["--n" as string]: i }} title={`Rack ${i + 1}: ${t.toFixed(1)} °C`}>{t.toFixed(0)}</div>))}
           </div>
           <div className="legend"><span><i style={{ background: C.cyan }} /> cool</span><span><i style={{ background: C.green }} /> normal</span><span><i style={{ background: C.amber }} /> warm</span><span><i style={{ background: C.red }} /> hot</span></div>
         </Card>

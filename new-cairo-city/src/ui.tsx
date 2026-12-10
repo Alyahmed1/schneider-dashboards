@@ -106,7 +106,7 @@ export function Gauge({ value, min = 0, max = 100, unit, label, tone = "ok" }: {
     <div className="gauge">
       <svg viewBox="0 0 130 78" role="img" aria-label={`${label} ${value.toFixed(1)} ${unit}`}>
         <path d="M13 70 A52 52 0 0 1 117 70" fill="none" stroke="#17324a" strokeWidth="11" strokeLinecap="round" />
-        <path d="M13 70 A52 52 0 0 1 117 70" fill="none" stroke={TONE_COLOR[tone]} strokeWidth="11" strokeLinecap="round" strokeDasharray={`${c * frac} ${c}`} style={{ transition: "stroke-dasharray .8s ease" }} />
+        <path className="gauge-arc" d="M13 70 A52 52 0 0 1 117 70" fill="none" stroke={TONE_COLOR[tone]} strokeWidth="11" strokeLinecap="round" strokeDasharray={`${c * frac} ${c}`} style={{ transition: "stroke-dasharray .8s ease" }} />
       </svg>
       <div className="gauge-v">
         {value.toFixed(value >= 100 ? 0 : 1)}
@@ -190,7 +190,7 @@ export function Bars({ data, color = C.cyan, h, unit = "", altColor }: { data: {
           <XAxis dataKey="name" {...axis} tickLine={false} axisLine={false} interval="preserveStartEnd" />
           <YAxis {...axis} tickLine={false} axisLine={false} width={46} />
           <Tooltip {...tip} formatter={(v: number) => [`${v} ${unit}`, ""]} cursor={{ fill: "rgba(62,198,224,.08)" }} />
-          <Bar dataKey="v" radius={[3, 3, 0, 0]} isAnimationActive={false}>
+          <Bar dataKey="v" radius={[3, 3, 0, 0]} isAnimationActive animationBegin={350} animationDuration={900} animationEasing="ease-out">
             {data.map((d, i) => (
               <Cell key={i} fill={altColor?.(d.v) ?? color} />
             ))}

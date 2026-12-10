@@ -1,0 +1,14 @@
+CCTV page - footage
+===================
+
+Demo footage (cc1.mp4 ... cc6.mp4): six different clips, one per camera, no repeats.
+  Source: Mixkit free stock video (https://mixkit.co/free-stock-video/), free licence for commercial
+  and non-commercial use, no attribution required. Clips are other-city street / junction / parking /
+  yard views, trimmed to 12 s and re-encoded to 640x360.
+  Mixkit ids: 36336 (junction at night), 60 (avenue intersection), 17696 (highway interchange),
+  17262 (roundabout), 49817 (parking lot), 31664 (loading yard).
+
+YOUR OWN CAMERAS (optional, they take priority)
+  Add files with these exact names to this folder and they appear automatically (max 6 tiles):
+    entrance.mp4   lobby.mp4   corridor.mp4   serverroom.mp4   elevator.mp4   roof.mp4
+  Format: H.264 .mp4, no audio needed, 10-20 second loop, about 640x360 or 1280x720.

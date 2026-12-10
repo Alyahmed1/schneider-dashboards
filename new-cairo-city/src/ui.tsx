@@ -2,18 +2,24 @@ import type { ReactNode } from "react";
 import { Activity, BatteryFull, Bell, Building2, Car, Cctv, Cog, DoorOpen, Droplets, Flame, Gauge as GaugeIcon, HardDrive, MapPin, ShieldCheck, Sun, Thermometer, Users, Waves, Wind, Zap, type LucideIcon } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-/** Original dashboard palette (navy + cyan, with green / amber / red status colours). */
+/** Palette for charts and diagrams. Dark = the original navy look; light = darker tones that read on white. */
+const DARK = { cyan: "#3ec6e0", green: "#3dcd58", amber: "#f5a524", red: "#ef4b5b", purple: "#9b4dff", white: "#e8f1f8", neutral: "#6b7f92", grid: "#12304a", axis: "#5d7488" };
+const LIGHT = { cyan: "#0a8fa6", green: "#1f9d3a", amber: "#c47a00", red: "#d62f40", purple: "#7a35e0", white: "#10263a", neutral: "#7a8ea0", grid: "#dce6ef", axis: "#5a7186" };
+let mode: "dark" | "light" = "dark";
+export function setThemeMode(m: "dark" | "light") { mode = m; }
+const pal = () => (mode === "light" ? LIGHT : DARK);
+/** every property is read when a component renders, so a theme change recolours the charts on the next render */
 export const C = {
-  cyan: "#3ec6e0",
-  green: "#3dcd58",
-  amber: "#f5a524",
-  red: "#ef4b5b",
-  purple: "#9b4dff",
-  white: "#e8f1f8",
-  neutral: "#6b7f92",
-  grid: "#12304a",
-  axis: "#5d7488",
+  get cyan() { return pal().cyan; }, get green() { return pal().green; }, get amber() { return pal().amber; },
+  get red() { return pal().red; }, get purple() { return pal().purple; }, get white() { return pal().white; },
+  get neutral() { return pal().neutral; }, get grid() { return pal().grid; }, get axis() { return pal().axis; },
 };
+
+export type Tone = "ok" | "warn" | "bad" | "info" | "off";
+export const TONE_COLOR = {
+  get ok() { return C.green; }, get info() { return C.cyan; }, get warn() { return C.amber; },
+  get bad() { return C.red; }, get off() { return C.neutral; },
+} as Record<Tone, string>;
 
 /** Picks a fitting symbol from the name of a KPI or panel. */
 const ICON_RULES: [RegExp, LucideIcon][] = [
@@ -42,14 +48,6 @@ export function iconFor(text: string): LucideIcon {
   return Activity;
 }
 
-export type Tone = "ok" | "warn" | "bad" | "info" | "off";
-export const TONE_COLOR: Record<Tone, string> = {
-  ok: C.green,
-  info: C.cyan,
-  warn: C.amber,
-  bad: C.red,
-  off: C.neutral,
-};
 
 export function Card({ title, right, children, className = "", flush = false, icon }: { title?: ReactNode; right?: ReactNode; children: ReactNode; className?: string; flush?: boolean; icon?: LucideIcon }) {
   const Ic = icon ?? (typeof title === "string" ? iconFor(title) : MapPin);
@@ -105,7 +103,7 @@ export function Gauge({ value, min = 0, max = 100, unit, label, tone = "ok" }: {
   return (
     <div className="gauge">
       <svg viewBox="0 0 130 78" role="img" aria-label={`${label} ${value.toFixed(1)} ${unit}`}>
-        <path d="M13 70 A52 52 0 0 1 117 70" fill="none" stroke="#17324a" strokeWidth="11" strokeLinecap="round" />
+        <path d="M13 70 A52 52 0 0 1 117 70" fill="none" style={{ stroke: "var(--track)" }} strokeWidth="11" strokeLinecap="round" />
         <path className="gauge-arc" d="M13 70 A52 52 0 0 1 117 70" fill="none" stroke={TONE_COLOR[tone]} strokeWidth="11" strokeLinecap="round" strokeDasharray={`${c * frac} ${c}`} style={{ transition: "stroke-dasharray .8s ease" }} />
       </svg>
       <div className="gauge-v">
@@ -117,8 +115,8 @@ export function Gauge({ value, min = 0, max = 100, unit, label, tone = "ok" }: {
   );
 }
 
-const axis = { stroke: C.axis, fontSize: 11 };
-const tip = { contentStyle: { background: "#0b1c2e", border: "1px solid #1c3d5a", borderRadius: 6, fontSize: 12 }, labelStyle: { color: C.axis } };
+const axis = { get stroke() { return C.axis; }, fontSize: 11 };
+const tip = { contentStyle: { background: "var(--panel-solid)", border: "1px solid var(--line)", color: "var(--text)", borderRadius: 6, fontSize: 12 }, labelStyle: { color: C.axis } };
 
 function Fill({ h, children }: { h?: number; children: ReactNode }) {
   return h ? <div style={{ height: h }}>{children}</div> : <div className="fill">{children}</div>;
@@ -207,7 +205,7 @@ export function Donut({ data }: { data: { name: string; v: number; color: string
       <div className="donut-c">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
-            <Pie data={data} dataKey="v" innerRadius="62%" outerRadius="94%" stroke="#0b1c2e" strokeWidth={3} isAnimationActive={false}>
+            <Pie data={data} dataKey="v" innerRadius="62%" outerRadius="94%" style={{ stroke: "var(--panel-solid)" }} strokeWidth={3} isAnimationActive={false}>
               {data.map((d) => (
                 <Cell key={d.name} fill={d.color} />
               ))}

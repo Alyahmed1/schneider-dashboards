@@ -138,7 +138,7 @@ export function EnergyDiagram({ demand, solar }: { demand: number; solar: number
             <rect x="520" y={ys[i] - 28} width="190" height="56" rx="8" className="pid-box" style={{ stroke: col }} />
             <text x="615" y={ys[i] - 5} className="pid-t" textAnchor="middle">{name}</text>
             <text x="615" y={ys[i] + 17} className="pid-v" textAnchor="middle" style={{ fill: col }}>{fmt(kw)} kW</text>
-            <rect x="730" y={ys[i] - 8} width="200" height="16" rx="8" fill="#12304a" />
+            <rect x="730" y={ys[i] - 8} width="200" height="16" rx="8" style={{ fill: "var(--track)" }} />
             <rect x="730" y={ys[i] - 8} width={(share / 40) * 200} height="16" rx="8" fill={col} />
             <text x="940" y={ys[i] + 5} className="pid-s">{share} %</text>
           </g>
@@ -207,7 +207,7 @@ export function WaterDiagram({ ground, roof, pressure, flow }: { ground: number;
             <path d={`M668 ${y + 6} L668 ${y + 22} M660 ${y + 14} h16`} className="pid-valve" fill="none" />
             <text x="716" y={y + 12} className="pid-t">{f}</text>
             <text x="716" y={y + 32} className="pid-s">taps · WC · pantry</text>
-            <rect x="860" y={y + 2} width="100" height="12" rx="6" fill="#12304a" /><rect x="860" y={y + 2} width={Math.min(100, use[i] * 7)} height="12" rx="6" fill={C.cyan} />
+            <rect x="860" y={y + 2} width="100" height="12" rx="6" style={{ fill: "var(--track)" }} /><rect x="860" y={y + 2} width={Math.min(100, use[i] * 7)} height="12" rx="6" fill={C.cyan} />
             <text x="960" y={y + 32} className="pid-s" textAnchor="end">{use[i].toFixed(1)} m³/h</text>
           </g>
         );

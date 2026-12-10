@@ -307,7 +307,7 @@ function PumpCurve({ s, flow }: { s: Station; flow: number }) {
         <CartesianGrid stroke={C.grid} strokeDasharray="3 3" />
         <XAxis dataKey="q" stroke={C.axis} fontSize={11} tickLine={false} unit=" m³/h" />
         <YAxis stroke={C.axis} fontSize={11} tickLine={false} axisLine={false} unit=" m" width={50} />
-        <Tooltip contentStyle={{ background: "#0b1c2e", border: "1px solid #1c3d5a", fontSize: 12 }} />
+        <Tooltip contentStyle={{ background: "var(--panel-solid)", border: "1px solid var(--line)", color: "var(--text)", fontSize: 12 }} />
         <Line dataKey="h" name="Pump head" stroke={C.cyan} strokeWidth={2} dot={false} isAnimationActive={false} />
         <Line dataKey="sys" name="System curve" stroke={C.amber} strokeWidth={2} dot={false} isAnimationActive={false} />
         {flow > 0 && <ReferenceDot x={op.q} y={op.h} r={6} fill={C.white} stroke={C.green} strokeWidth={2} />}
@@ -352,7 +352,7 @@ function EnergyFlow({ rows, avg }: { rows: FlowRow[]; avg: number }) {
             <text x="548" y={y1 + 4} className="pid-s" textAnchor="end">{r.run}/{r.n} on</text>
             <text x="650" y={y1 + 5} className="pid-v" textAnchor="end" style={{ fill: C.white }}>{fmt(r.kw)} kW</text>
             <text x="760" y={y1 + 5} className="pid-v" textAnchor="end" style={{ fill: C.cyan }}>{fmt(r.flow)}</text>
-            <rect x="800" y={y1 - 6} width="150" height="12" rx="6" fill="#12304a" />
+            <rect x="800" y={y1 - 6} width="150" height="12" rx="6" style={{ fill: "var(--track)" }} />
             {e !== null && <rect x="800" y={y1 - 6} width={Math.min(150, (e / maxE) * 150)} height="12" rx="6" fill={col} />}
             <line x1={800 + (avg / maxE) * 150} x2={800 + (avg / maxE) * 150} y1={y1 - 11} y2={y1 + 11} stroke={C.white} strokeWidth="2" />
             <text x="958" y={y1 + 5} className="pid-v" style={{ fill: col }}>{e === null ? "idle" : e.toFixed(2)}</text>

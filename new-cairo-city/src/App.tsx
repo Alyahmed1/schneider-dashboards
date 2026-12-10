@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Building2, Droplets, Lightbulb } from "lucide-react";
+import { Building2, Droplets, Lightbulb, Moon, Sun } from "lucide-react";
+import { setThemeMode } from "./ui";
 import Intro from "./Intro";
 import StreetLighting from "./StreetLighting";
 import { clockNow, useTick } from "./live";
@@ -24,23 +25,39 @@ function Clock() {
   return <span className="clock">{clockNow()}</span>;
 }
 
+type Theme = "dark" | "light";
+const readTheme = (): Theme => {
+  try { return localStorage.getItem("ncc-theme") === "light" ? "light" : "dark"; } catch { return "dark"; }
+};
+
 export default function App() {
+  const [theme, setTheme] = useState<Theme>(readTheme);
+  setThemeMode(theme); // charts and diagrams read their colours from here on every render
   const [intro, setIntro] = useState(true); // every load / refresh starts at the cover video
   const [introKey, setIntroKey] = useState(0);
   const mainRef = useRef<HTMLElement>(null);
   const [tab, setTab] = useState<TabId>(() => fromHash() ?? "buildings");
   const [seen, setSeen] = useState<Set<TabId>>(() => new Set([fromHash() ?? "buildings"]));
 
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem("ncc-theme", theme); } catch { /* private window: the choice just is not remembered */ }
+  }, [theme]);
+
   // while the cover video is up the 3D scene sleeps; when it goes, the opening animation plays once
   useLayoutEffect(() => {
     document.documentElement.dataset.cover = intro ? "1" : "0";
-    const m = mainRef.current;
-    if (!intro && m) {
-      m.style.display = "none"; // hiding and showing restarts every CSS animation inside, without rebuilding anything
-      void m.offsetHeight;
-      m.style.display = "";
-    }
   }, [intro]);
+
+  // pressing Enter: the dashboard starts its opening while the cover is still fading out, so nothing restarts afterwards
+  const startOpening = () => {
+    document.documentElement.dataset.cover = "0";
+    const m = mainRef.current;
+    if (!m) return;
+    m.style.display = "none"; // hiding and showing restarts every CSS animation inside, without rebuilding anything
+    void m.offsetHeight;
+    m.style.display = "";
+  };
 
   // start fetching the heavy screens (3D twin, water) while the intro video plays
   useEffect(() => {
@@ -83,6 +100,14 @@ export default function App() {
           ))}
         </nav>
         <div className="top-r">
+          <div className="partners" aria-label="Partners">
+            <img className="schneider" src="/schneider-logo-transparent.png" alt="Schneider Electric" />
+            <img className="aveva aveva-dark" src="/aveva-logo-white.png" alt="AVEVA" />
+            <img className="aveva aveva-light" src="/aveva-logo-transparent.png" alt="" aria-hidden />
+          </div>
+          <button className="theme-btn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Light mode" : "Dark mode"}>
+            {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+          </button>
           <span className="live">
             <i /> Live · simulated data
           </span>
@@ -109,7 +134,7 @@ export default function App() {
           </div>
         )}
       </main>
-      {intro && <Intro key={`intro-${introKey}`} onEnter={() => setIntro(false)} />}
+      {intro && <Intro key={`intro-${introKey}`} onStart={startOpening} onEnter={() => setIntro(false)} />}
     </div>
   );
 }

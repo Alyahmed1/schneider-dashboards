@@ -48,6 +48,7 @@ export default function TwinPage({ openSystem }: { openSystem: (id: "dc" | "bms"
         },
       });
       twin.current = t;
+      if (import.meta.env.DEV) (window as unknown as { __twin?: Twin }).__twin = t; // dev-only, for tests
     } catch {
       setWebgl(false);
     }

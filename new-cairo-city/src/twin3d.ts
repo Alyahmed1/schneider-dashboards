@@ -76,6 +76,9 @@ export class Twin {
   private disposed = false;
   private tagW = new WeakMap<HTMLElement, number>();
   private userMoved = false;
+  private dragging = false;
+  private spinWanted = true;
+  private lastTouch = 0;
 
   constructor(el: HTMLElement, opts: { onPick: (p: { type: "floor" | "hotspot"; id: string }) => void }) {
     this.el = el;
@@ -98,9 +101,13 @@ export class Twin {
     this.controls.autoRotate = true;
     this.controls.autoRotateSpeed = 0.7;
     this.controls.addEventListener("start", () => {
-      this.controls.autoRotate = false;
+      this.dragging = true;
       this.userMoved = true;
       this.goal = null;
+    });
+    this.controls.addEventListener("end", () => {
+      this.dragging = false;
+      this.lastTouch = performance.now();
     });
 
     this.scene.add(new THREE.AmbientLight(0xffffff, 1.1));
@@ -269,7 +276,7 @@ export class Twin {
 
   /* ───────── public controls ───────── */
   setExplode(on: boolean) { this.explodeGoal = on ? 1 : 0; }
-  setSpin(on: boolean) { this.controls.autoRotate = on; }
+  setSpin(on: boolean) { this.spinWanted = on; this.lastTouch = 0; }
   setLayer(l: Layer) { this.layer = l; this.applyState(); }
   setFloor(id: FloorId | null) {
     this.selected = id;
@@ -284,18 +291,18 @@ export class Twin {
     const y = f.idx * H + this.explodeGoal * f.idx * 1.0;
     const target = new THREE.Vector3(0, y + 0.45, 0);
     const pos = target.clone().add(new THREE.Vector3(0.56, 0.4, 0.64).normalize().multiplyScalar(11));
-    this.controls.autoRotate = false;
     this.goal = { pos, target };
   }
   setMode(m: Mode) {
     this.mode = m;
     this.controls.enableRotate = m === "3d";
-    this.controls.autoRotate = false;
     this.applyState();
     if (m === "2d") { if (!this.selected) this.selected = "L1"; this.applyState(); this.flyTop(); }
     else this.resetView();
   }
   getSelected() { return this.selected; }
+  /** developer readout used by tests */
+  debug() { return { rotating: this.controls.autoRotate, azimuth: +this.controls.getAzimuthalAngle().toFixed(3), flying: !!this.goal, mode: this.mode, floor: this.selected }; }
   /** Camera spot that always shows the whole building, whatever the window shape. */
   private homePos(): THREE.Vector3 {
     const a = this.camera.aspect || 1.6;
@@ -321,7 +328,6 @@ export class Twin {
     const f = this.floors.find((x) => x.id === h.floor)!;
     const y = f.idx * H + this.explode * f.idx * 1.0;
     const target = new THREE.Vector3(h.pos[0] * 0.5, y + 0.5, h.pos[2] * 0.5);
-    this.controls.autoRotate = false;
     this.goal = { pos: new THREE.Vector3(target.x + 8, target.y + 6, target.z + 9), target };
   }
   private flyTop() {
@@ -388,6 +394,8 @@ export class Twin {
     } else if (Math.abs(this.explodeGoal - this.explode) > 0.002 && this.mode === "3d") {
       this.controls.target.y = 3.6 + this.explode * 3.5;
     }
+    const idle = !this.dragging && performance.now() - this.lastTouch > 1200;
+    this.controls.autoRotate = this.spinWanted && this.mode === "3d" && !this.goal && idle;
     this.controls.update();
 
     // hotspot pulse + labels (labels are nudged apart so none covers another)

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX, ArrowRight } from "lucide-react";
 
 /** Full-screen cinematic intro. The logo is deliberately NOT shown here. */
-export default function Intro({ onEnter }: { onEnter: () => void }) {
+export default function Intro({ onEnter, onStart }: { onEnter: () => void; onStart: () => void }) {
   const vid = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
   const [ended, setEnded] = useState(false);
@@ -16,6 +16,7 @@ export default function Intro({ onEnter }: { onEnter: () => void }) {
 
   const enter = () => {
     setLeaving(true);
+    onStart();
     setTimeout(onEnter, 550);
   };
 

@@ -296,8 +296,7 @@ function Utilities() {
 /* ───────────── Page ───────────── */
 export default function Buildings() {
   const [sys, setSys] = useState<SysId>("twin");
-  const page: Record<SysId, ReactNode> = {
-    twin: <TwinPage openSystem={setSys} />,
+  const page: Record<Exclude<SysId, "twin">, ReactNode> = {
     dc: <DataCenter />,
     bms: <Bms />,
     cctv: <Cctv />,
@@ -315,7 +314,11 @@ export default function Buildings() {
         ))}
         <span className="chip">Simulated data</span>
       </nav>
-      <div className="bld-page">{page[sys]}</div>
+      <div className="bld-page">
+        {/* the 3D twin is built once and only hidden, so coming back to it is instant */}
+        <div className="keep" hidden={sys !== "twin"}><TwinPage openSystem={setSys} /></div>
+        {sys !== "twin" && page[sys]}
+      </div>
     </div>
   );
 }

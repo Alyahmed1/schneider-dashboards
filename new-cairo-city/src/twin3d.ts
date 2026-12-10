@@ -74,13 +74,14 @@ export class Twin {
   private down = { x: 0, y: 0 };
   private t0 = performance.now();
   private disposed = false;
+  private tagW = new WeakMap<HTMLElement, number>();
   private userMoved = false;
 
   constructor(el: HTMLElement, opts: { onPick: (p: { type: "floor" | "hotspot"; id: string }) => void }) {
     this.el = el;
     this.onPick = opts.onPick;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
     this.renderer.setClearColor(0x000000, 0);
     el.appendChild(this.renderer.domElement);
     this.renderer.domElement.className = "twin-canvas";
@@ -374,6 +375,7 @@ export class Twin {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(this.loop);
     if (this.el.clientWidth < 2) return; // tab hidden
+    if (document.documentElement.dataset.cover === "1") return; // cover video is showing
     const t = (performance.now() - this.t0) / 1000;
 
     // explode animation
@@ -403,7 +405,8 @@ export class Twin {
     shown.sort((a, b) => a.y - b.y);
     const placed: { x: number; y: number; w: number }[] = [];
     shown.forEach((it) => {
-      const tw = it.tag.offsetWidth || 160;
+      let tw = this.tagW.get(it.tag);
+      if (!tw) { tw = it.tag.offsetWidth || 160; this.tagW.set(it.tag, tw); }
       let y = it.y;
       for (let k = 0; k < 10; k++) {
         const hit = placed.find((q) => it.x < q.x + q.w + 4 && q.x < it.x + tw + 4 && Math.abs(y - q.y) < 22);
@@ -432,6 +435,7 @@ export class Twin {
       else mat?.dispose?.();
     });
     this.renderer.dispose();
+    this.renderer.forceContextLoss();
     this.renderer.domElement.remove();
   }
 }

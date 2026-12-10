@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Building2, Droplets, Lightbulb } from "lucide-react";
 import Intro from "./Intro";
 import StreetLighting from "./StreetLighting";
@@ -27,9 +27,20 @@ function Clock() {
 export default function App() {
   const [intro, setIntro] = useState(true); // every load / refresh starts at the cover video
   const [introKey, setIntroKey] = useState(0);
-  const [shellKey, setShellKey] = useState(0); // bumped on "Enter Dashboard" so the opening animation plays for the user
+  const mainRef = useRef<HTMLElement>(null);
   const [tab, setTab] = useState<TabId>(() => fromHash() ?? "buildings");
   const [seen, setSeen] = useState<Set<TabId>>(() => new Set([fromHash() ?? "buildings"]));
+
+  // while the cover video is up the 3D scene sleeps; when it goes, the opening animation plays once
+  useLayoutEffect(() => {
+    document.documentElement.dataset.cover = intro ? "1" : "0";
+    const m = mainRef.current;
+    if (!intro && m) {
+      m.style.display = "none"; // hiding and showing restarts every CSS animation inside, without rebuilding anything
+      void m.offsetHeight;
+      m.style.display = "";
+    }
+  }, [intro]);
 
   // start fetching the heavy screens (3D twin, water) while the intro video plays
   useEffect(() => {
@@ -79,7 +90,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="main" key={`shell-${shellKey}`}>
+      <main className="main" ref={mainRef}>
         <Suspense fallback={<div className="loading">Loading…</div>}>
           {seen.has("buildings") && (
             <div className="panel" hidden={tab !== "buildings"}>
@@ -98,7 +109,7 @@ export default function App() {
           </div>
         )}
       </main>
-      {intro && <Intro key={`intro-${introKey}`} onEnter={() => { setShellKey((k) => k + 1); setIntro(false); }} />}
+      {intro && <Intro key={`intro-${introKey}`} onEnter={() => setIntro(false)} />}
     </div>
   );
 }

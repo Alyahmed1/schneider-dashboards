@@ -79,7 +79,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="main" key={shellKey}>
+      <main className="main" key={`shell-${shellKey}`}>
         <Suspense fallback={<div className="loading">Loading…</div>}>
           {seen.has("buildings") && (
             <div className="panel" hidden={tab !== "buildings"}>
@@ -98,7 +98,7 @@ export default function App() {
           </div>
         )}
       </main>
-      {intro && <Intro key={introKey} onEnter={() => { setShellKey((k) => k + 1); setIntro(false); }} />}
+      {intro && <Intro key={`intro-${introKey}`} onEnter={() => { setShellKey((k) => k + 1); setIntro(false); }} />}
     </div>
   );
 }

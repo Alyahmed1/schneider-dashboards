@@ -28,6 +28,7 @@ export default function Intro({ onEnter, onStart }: { onEnter: () => void; onSta
         src="/intro.mp4"
         poster="/intro-poster.jpg"
         autoPlay
+        loop
         muted={muted}
         playsInline
         preload="auto"

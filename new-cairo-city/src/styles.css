@@ -2,7 +2,7 @@
 /* ── colour tokens: dark is the default; light overrides below; "screens" (cover, 3D, CCTV, maps) stay dark ── */
 :root, .intro, .feeds-card, .twin-card, .street-stage, .lsmap-wrap {
   color-scheme: dark;
-  --bg: #06101b; --bg-rgb: 6, 16, 27; --panel-rgb: 11, 28, 46; --panel-solid: #0b1c2e;
+  --bg: #06101b; --panel: #0b1c2e; --bg-rgb: 6, 16, 27; --panel-rgb: 11, 28, 46; --panel-solid: #0b1c2e;
   --card-rgb: 14, 36, 56; --card-a: #0e2438; --card-b: #0a1b2c;
   --text: #e8f1f8; --text-rgb: 232, 241, 248; --text2: #c5d8e8; --strong: #fff; --muted: #8ea6bb;
   --line: #1c3d5a; --line3: #2d4d6b; --track: #12304a; --lot-bg: #0a1622; --lot-aisle: #101f30;
@@ -15,7 +15,7 @@
 .twin-card, .feeds-card { background: linear-gradient(var(--card-a), var(--card-b)); border-color: var(--line); }
 html[data-theme="light"] {
   color-scheme: light;
-  --bg: #eaf0f6; --bg-rgb: 234, 240, 246; --panel-rgb: 255, 255, 255; --panel-solid: #ffffff;
+  --bg: #eaf0f6; --panel: #ffffff; --bg-rgb: 234, 240, 246; --panel-rgb: 255, 255, 255; --panel-solid: #ffffff;
   --card-rgb: 255, 255, 255; --card-a: #ffffff; --card-b: #f5f8fb;
   --text: #10263a; --text-rgb: 16, 38, 58; --text2: #34506a; --strong: #0a1c2c; --muted: #5a7186;
   --line: #cbd8e4; --line3: #aebfcf; --track: #dce6ef; --lot-bg: #e3ebf3; --lot-aisle: #d6e1ec;
@@ -643,3 +643,7 @@ html[data-theme="light"] .partners .aveva-light { display: block; }
 
 /* 3D twin and camera screens stay solid dark in both modes */
 .twin-card, .twin-card .twin-canvas { background-color: #0a1b2c; }
+
+/* Open Panel choices: solid background, always readable */
+.menu { background: var(--panel-solid); color: var(--text); box-shadow: 0 14px 34px rgba(0,0,0,.45); }
+.menu button b { color: var(--strong); }

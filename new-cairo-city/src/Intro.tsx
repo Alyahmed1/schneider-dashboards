@@ -37,7 +37,7 @@ export default function Intro({ onEnter, onStart }: { onEnter: () => void; onSta
       <div className="intro-shade" />
       <div className="intro-copy">
         <p className="intro-kicker">New Cairo</p>
-        <h1>Smart City Operations Center</h1>
+        <h1>Smart Operation Center</h1>
         <p className="intro-sub">Buildings · Street Lighting · Water Management</p>
         <button className={`enter ${ended ? "pulse" : ""}`} onClick={enter}>
           Enter Dashboard <ArrowRight size={18} />

@@ -10,7 +10,7 @@ const Water = lazy(() => import("./Water"));
 
 type TabId = "buildings" | "street" | "water";
 const TABS: { id: TabId; label: string; short: string; Icon: typeof Building2 }[] = [
-  { id: "buildings", label: "Smart City Buildings", short: "Buildings", Icon: Building2 },
+  { id: "buildings", label: "Smart Buildings", short: "Buildings", Icon: Building2 },
   { id: "street", label: "Street Lighting", short: "Lighting", Icon: Lightbulb },
   { id: "water", label: "Water Management", short: "Water", Icon: Droplets },
 ];
@@ -86,7 +86,7 @@ export default function App() {
         <button className="brand" onClick={() => { setIntroKey((k) => k + 1); setIntro(true); }} title="Back to the cover video" aria-label="New Cairo City Authority — back to the cover video">
           <img src="/logo.png" alt="" />
           <span className="brand-t">
-            <b>Smart City Operations</b>
+            <b>Smart Operations</b>
             <span>New Cairo City Authority</span>
           </span>
         </button>

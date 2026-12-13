@@ -1,10 +1,10 @@
-# New Cairo City — Smart City Operations dashboard
+# New Cairo City — Smart Operations dashboard
 
 One site, three tabs, intro video first, logo top-left on every screen except the video.
 
 | Tab | What it is |
 |---|---|
-| Smart City Buildings | Gehaz HQ: data center, BMS, CCTV, access control, parking, utilities (energy / water / gas) |
+| Smart Buildings | Gehaz HQ: data center, BMS, CCTV, access control, parking, utilities (energy / water / gas) |
 | Street Lighting | Unchanged copy of `../streetlighting` (`public/streetlighting/`), plus an Open Panel menu in the top bar |
 | Water Management | 8 lifting / pumping stations on the district map, live wet wells and pumps |
 

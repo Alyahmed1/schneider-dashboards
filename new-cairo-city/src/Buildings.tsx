@@ -135,7 +135,7 @@ function Feed({ cam, big, onClick }: { cam: Cam; big?: boolean; onClick?: () => 
 function Cctv() {
   const CAMS = useCams();
   const [focus, setFocus] = useState<number | null>(null);
-  const outside: Record<string, string[]> = { Street: ["Vehicle count rising", "Pedestrians crossing", "Congestion detected", "Vehicle stopped"], Parking: ["Vehicle entering", "Vehicle leaving", "Bay occupied", "Line crossing"], Zone: ["Truck entering", "Forklift activity", "Person in zone", "Gate opened"] };
+  const outside: Record<string, string[]> = { Street: ["Vehicle count rising", "Pedestrians crossing", "Congestion detected", "Vehicle stopped"], Parking: ["Vehicle entering", "Vehicle leaving", "Bay occupied", "Line crossing"], Zone: ["Truck entering", "Forklift activity", "Person in zone", "Gate opened"], Entrance: ["Crowd gathering", "Person detected", "Gate opened", "Person detected"], Plaza: ["Pedestrians crossing", "Person detected", "Person detected", "Light level change"] };
   const inside = ["Person detected", "Door opened", "Motion after hours", "Person detected"];
   const base: [string, string, Tone][] = CAMS.slice(0, 4).map((c, i) => [(outside[c.where] ?? inside)[i % 4], c.name, i === 2 ? "warn" : "info"]);
   const events: [string, string, Tone][] = [base[0], base[1], ["Camera video loss", "CAM-011 · Level 3 corridor", "bad"], base[2], base[3]];
@@ -154,7 +154,7 @@ function Cctv() {
               ? CAMS.map((c, i) => <Feed key={c.id} cam={c} onClick={() => setFocus(i)} />)
               : [<Feed key="big" cam={CAMS[focus]} big onClick={() => setFocus(null)} />, <div key="th" className="thumbs">{CAMS.map((c, i) => (i === focus ? null : <Feed key={c.id} cam={c} onClick={() => setFocus(i)} />))}</div>]}
           </div>
-          <p className="credit">Demo footage: Mixkit free stock video (streets, junctions, parking and yard views) · each camera uses a different clip</p>
+          <p className="credit">Demo footage: site views and Mixkit free stock video · each camera uses a different clip</p>
         </Card>
         <Card title="Latest events">
           <ul className="events">

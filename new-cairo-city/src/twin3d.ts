@@ -37,6 +37,10 @@ const CYAN = 0x3ec6e0;
 const PURPLE = 0x9b4dff;
 const RED = 0xef4b5b;
 const WHITE = 0xe8f1f8;
+const STONE = 0xb7b0a3;
+const GLASS = 0x2f6db3;
+const STEEL = 0x4b5461;
+const CURVE = 3.2;
 const FW = 12;
 const FD = 8;
 const H = 1.1;
@@ -79,6 +83,7 @@ export class Twin {
   private dragging = false;
   private spinWanted = true;
   private lastTouch = 0;
+  private scenery = new THREE.Group();
 
   constructor(el: HTMLElement, opts: { onPick: (p: { type: "floor" | "hotspot"; id: string }) => void }) {
     this.el = el;
@@ -110,17 +115,26 @@ export class Twin {
       this.lastTouch = performance.now();
     });
 
-    this.scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.4);
-    sun.position.set(8, 16, 10);
+    this.scene.add(new THREE.HemisphereLight(0xcfe4ff, 0x6b7280, 1.0));
+    const sun = new THREE.DirectionalLight(0xfff3dc, 1.5);
+    sun.position.set(12, 18, 9);
     this.scene.add(sun);
+    this.scene.add(new THREE.AmbientLight(0xffffff, 0.45));
 
-    // ground grid
-    const grid = new THREE.GridHelper(60, 40, 0x3ec6e0, 0x3ec6e0);
-    (grid.material as THREE.Material).transparent = true;
-    (grid.material as THREE.Material).opacity = 0.1;
-    grid.position.y = -0.02;
-    this.scene.add(grid);
+    // sky that fades into the ground at the horizon
+    const sky = document.createElement("canvas");
+    sky.width = 4; sky.height = 256;
+    const sg = sky.getContext("2d")!;
+    const gr = sg.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, "#2a67b8"); gr.addColorStop(0.55, "#6fa8dc"); gr.addColorStop(1, "#cfe3f3");
+    sg.fillStyle = gr; sg.fillRect(0, 0, 4, 256);
+    const skyTex = new THREE.CanvasTexture(sky);
+    skyTex.colorSpace = THREE.SRGBColorSpace;
+    this.scene.background = skyTex;
+    this.scene.fog = new THREE.Fog(0xa9c8e4, 70, 230);
+
+    this.scene.add(this.scenery);
+    this.buildScenery();
 
     this.build();
 
@@ -172,17 +186,14 @@ export class Twin {
       f.slab = this.add(f, group, new THREE.BoxGeometry(w, 0.1, d), CYAN, [0, 0, 0], 0.22);
       f.slab.userData.floor = fl.id;
       if (fl.id !== "RF") {
-        const shell = this.add(f, group, new THREE.BoxGeometry(w, H - 0.12, d), CYAN, [0, H / 2, 0], 0.055);
-        (shell.material as THREE.Material).depthWrite = false;
-        shell.userData.floor = fl.id;
-        const eg = new THREE.EdgesGeometry(new THREE.BoxGeometry(w, H - 0.1, d));
-        const lm = new THREE.LineBasicMaterial({ color: CYAN, transparent: true, opacity: 0.85 });
-        const lines = new THREE.LineSegments(eg, lm);
-        lines.position.y = H / 2;
-        group.add(lines);
-        f.mats.push({ m: lm as unknown as Mat["m"], base: 0.85 });
+        this.facade(f, group, w, d);
         // columns
-        for (const cx of [-w / 2 + 0.2, 0, w / 2 - 0.2]) for (const cz of [-d / 2 + 0.2, d / 2 - 0.2]) this.add(f, group, new THREE.BoxGeometry(0.12, H - 0.1, 0.12), CYAN, [cx, H / 2, cz], 0.5);
+        for (const cx of [-w / 2 + 0.2, 0, w / 2 - 0.2]) for (const cz of [-d / 2 + 0.2, d / 2 - 0.2]) this.add(f, group, new THREE.BoxGeometry(0.12, H - 0.1, 0.12), STONE, [cx, H / 2, cz], 0.5);
+      } else {
+        // flat roof canopy on slim columns, like the real building
+        this.add(f, group, new THREE.BoxGeometry(w + 1.6, 0.12, d + 1.4), STEEL, [0, 1.2, 0], 0.38);
+        for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) this.add(f, group, new THREE.BoxGeometry(0.14, 1.2, 0.14), STONE, [cx * (w / 2 - 0.3), 0.6, cz * (d / 2 - 0.3)], 0.95);
+        this.add(f, group, new THREE.BoxGeometry(w, 0.16, d), STONE, [0, 0.07, 0], 0.95);
       }
 
       const hv = this.layerGroup(f, "hvac");
@@ -262,6 +273,112 @@ export class Twin {
     this.applyState();
   }
 
+  /* ───────── façade: curved blue glass, stone bands and piers ───────── */
+  private outline(w: number, d: number, r: number): THREE.Shape {
+    // shape y maps to world -z, so the curved corner (front right) sits at y = -d/2
+    const sh = new THREE.Shape();
+    sh.moveTo(-w / 2, d / 2);
+    sh.lineTo(-w / 2, -d / 2);
+    sh.lineTo(w / 2 - r, -d / 2);
+    sh.absarc(w / 2 - r, -d / 2 + r, r, -Math.PI / 2, 0, false);
+    sh.lineTo(w / 2, d / 2);
+    sh.closePath();
+    return sh;
+  }
+
+  private facade(f: FloorObj, group: THREE.Group, w: number, d: number) {
+    const gm = new THREE.MeshStandardMaterial({ color: GLASS, transparent: true, opacity: 0.34, roughness: 0.12, metalness: 0.35, emissive: 0x123a6e, emissiveIntensity: 0.35, depthWrite: false, side: THREE.DoubleSide });
+    const geo = new THREE.ExtrudeGeometry(this.outline(w, d, CURVE), { depth: H - 0.12, bevelEnabled: false, curveSegments: 18 });
+    geo.rotateX(-Math.PI / 2);
+    const shell = new THREE.Mesh(geo, gm);
+    shell.position.y = 0.06;
+    shell.userData.floor = f.id;
+    group.add(shell);
+    f.mats.push({ m: gm, base: 0.34 });
+
+    // thin mullion lines (curve segments + straight front)
+    const lm = new THREE.LineBasicMaterial({ color: 0xbfe0ff, transparent: true, opacity: 0.8 });
+    const lines = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 1), lm);
+    lines.position.y = 0.06;
+    group.add(lines);
+    f.mats.push({ m: lm as unknown as Mat["m"], base: 0.8 });
+    const pts: number[] = [];
+    for (let x = -w / 2 + 2.6; x < w / 2 - CURVE; x += 0.9) pts.push(x, 0.06, d / 2, x, H - 0.06, d / 2);
+    const ml = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)), lm);
+    group.add(ml);
+
+    // stone floor band (grey ring) – the horizontal stripes seen on the real building
+    const ring = this.outline(w + 0.18, d + 0.18, CURVE + 0.09);
+    ring.holes.push(this.outline(w - 0.2, d - 0.2, CURVE - 0.1));
+    const bg = new THREE.ExtrudeGeometry(ring, { depth: 0.16, bevelEnabled: false, curveSegments: 18 });
+    bg.rotateX(-Math.PI / 2);
+    const band = this.add(f, group, bg, STONE, [0, H - 0.2, 0], 0.97);
+    band.userData.floor = f.id;
+
+    // stone piers with narrow glass slits on the left end, back wall and front-left wing
+    const slit = 0x1d4f8c;
+    for (let z = -d / 2 + 0.5; z < d / 2 - 0.4; z += 2.4) this.add(f, group, new THREE.BoxGeometry(0.16, H - 0.14, 1.5), STONE, [-w / 2, H / 2, z], 0.96);
+    for (let x = -w / 2 + 0.5; x < w / 2 - CURVE; x += 2.4) this.add(f, group, new THREE.BoxGeometry(1.5, H - 0.14, 0.16), STONE, [x, H / 2, -d / 2], 0.96);
+    this.add(f, group, new THREE.BoxGeometry(2.4, H - 0.14, 0.16), STONE, [-w / 2 + 1.3, H / 2, d / 2], 0.96);
+    this.add(f, group, new THREE.BoxGeometry(0.05, H - 0.3, 0.5), slit, [-w / 2 - 0.09, H / 2, 0], 0.9);
+    this.add(f, group, new THREE.BoxGeometry(0.4, H - 0.3, 0.05), slit, [-w / 2 + 1.3, H / 2, d / 2 + 0.09], 0.9);
+  }
+
+  /* ───────── surroundings: ground, lawn, car park, solar street lamps, glass annex ───────── */
+  private buildScenery() {
+    const S = this.scenery;
+    const flat = (w: number, d: number, color: number, x: number, z: number, y: number) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0 }));
+      m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); S.add(m); return m;
+    };
+    const box = (w: number, h: number, d: number, color: number, x: number, y: number, z: number, opts: Partial<THREE.MeshStandardMaterialParameters> = {}) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.1, ...opts }));
+      m.position.set(x, y, z); S.add(m); return m;
+    };
+    flat(500, 500, 0x9a968c, 0, 0, -0.06);               // sand / stone ground
+    flat(34, 22, 0xb9b4a8, 0, 3, -0.04);                   // paved plaza
+    flat(9, 5.5, 0x3f8f3b, 11.5, 8.5, -0.02);              // lawn (right front)
+    flat(7, 4.5, 0x3f8f3b, -12, 9, -0.02);                 // lawn (left front)
+    flat(30, 7.5, 0x30343b, 0, 17, -0.02);                 // car park asphalt
+    for (let i = -6; i <= 6; i++) flat(0.07, 2.6, 0xe9c43a, i * 2.2, 17, -0.01).rotation.z = 0; // yellow bay lines
+    // cars
+    const r = rng(11);
+    const paint = [0x20242a, 0x8a8e94, 0xe8eaed, 0x1d2b3d, 0x5a1f1f];
+    for (let i = -6; i <= 5; i++) {
+      if (r() < 0.3) continue;
+      const cx = i * 2.2 + 1.1; const cz = r() < 0.5 ? 15.9 : 18.1;
+      const c = paint[Math.floor(r() * paint.length)];
+      box(1.0, 0.34, 1.9, c, cx, 0.24, cz);
+      box(0.9, 0.26, 1.0, 0x16202c, cx, 0.54, cz - 0.1, { metalness: 0.5, roughness: 0.15 });
+    }
+    // solar street lamps (pole, T-arm, tilted solar panel)
+    const lamp = (x: number, z: number) => {
+      const g = new THREE.Group();
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0xdfe3e8, roughness: 0.4, metalness: 0.4 }));
+      pole.position.y = 1.1; g.add(pole);
+      for (const sgn of [-1, 1]) {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.03, 0.03), pole.material);
+        arm.position.set(sgn * 0.3, 2.0, 0); arm.rotation.z = sgn * 0.22; g.add(arm);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.04, 0.09), new THREE.MeshStandardMaterial({ color: 0xf5f7fa, emissive: 0xfff2c0, emissiveIntensity: 0.4 }));
+        head.position.set(sgn * 0.62, 1.93, 0); g.add(head);
+      }
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.025, 0.42), new THREE.MeshStandardMaterial({ color: 0xe6ecf2, roughness: 0.35, metalness: 0.3 }));
+      panel.position.y = 2.3; panel.rotation.x = -0.32; g.add(panel);
+      const cells = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.028, 0.34), new THREE.MeshStandardMaterial({ color: 0x24477a, roughness: 0.25, metalness: 0.5 }));
+      cells.position.copy(panel.position); cells.position.y += 0.004; cells.rotation.x = -0.32; g.add(cells);
+      g.position.set(x, 0, z); g.scale.setScalar(1.35); S.add(g);
+    };
+    for (const x of [-12, -7.5, -3, 3, 7.5]) lamp(x, 8.4);
+    for (const [x, z] of [[9, 4], [-9, 6.5], [13.5, 11], [-14, 12.5]]) lamp(x, z);
+    // glass annex (left) with the grey bridge canopy and the round stone tower behind it
+    box(5.4, 8.2, 6.2, 0x2f66a8, -13.2, 4.1, 1.5, { metalness: 0.45, roughness: 0.15, emissive: 0x0f2f5e, emissiveIntensity: 0.4 });
+    box(5.6, 0.14, 6.4, STEEL, -13.2, 8.3, 1.5);
+    for (const z of [-1.2, 4.2]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 8.8, 14), new THREE.MeshStandardMaterial({ color: 0x8a92a0, metalness: 0.5, roughness: 0.3 })); c.position.set(-10.2, 4.4, z); S.add(c); }
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.7, 5.2, 28), new THREE.MeshStandardMaterial({ color: STONE, roughness: 0.9 }));
+    tower.position.set(-12, 2.6, -4.2); S.add(tower);
+    box(7.3, 0.16, 4.2, STEEL, -12.25, 8.9, 1.5);             // canopy bridge from the main roof to the annex
+  }
+
   private dotTexture(): THREE.Texture {
     const c = document.createElement("canvas");
     c.width = c.height = 128;
@@ -306,7 +423,7 @@ export class Twin {
   /** Camera spot that always shows the whole building, whatever the window shape. */
   private homePos(): THREE.Vector3 {
     const a = this.camera.aspect || 1.6;
-    const d = 27 * Math.max(1, 1.5 / a);
+    const d = 31 * Math.max(1, 1.5 / a);
     return new THREE.Vector3(0.56, 0.4, 0.64).normalize().multiplyScalar(d).add(new THREE.Vector3(0, 3.9, 0));
   }
   resetView() {
@@ -337,6 +454,7 @@ export class Twin {
   }
 
   private applyState() {
+    this.scenery.visible = this.selected === null && this.mode === "3d";
     const alarmsOnly = this.layer === "alarms";
     this.floors.forEach((f) => {
       const isSel = this.selected === f.id;

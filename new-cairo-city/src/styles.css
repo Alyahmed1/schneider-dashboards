@@ -185,7 +185,7 @@ h2, h3, h4 { font-weight: 600; }
 .twin-pop { position: absolute; left: 10px; bottom: 40px; z-index: 4; width: min(300px, calc(100% - 20px)); display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 12px; background: rgba(var(--alarm-rgb), .94); border: 1px solid var(--red); border-radius: 10px; }
 .twin-pop .x { position: absolute; right: 8px; top: 4px; font-size: 18px; color: var(--muted); }
 .twin-pop span, .twin-pop em { font-size: 12px; font-style: normal; color: #f3d6da; }
-.twin-legend { position: absolute; left: 10px; bottom: 8px; right: 10px; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--muted); }
+.twin-legend { position: absolute; left: 10px; bottom: 8px; right: auto; max-width: calc(100% - 20px); z-index: 2; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--muted); padding: 5px 10px; border-radius: 8px; background: rgba(var(--panel-rgb), .88); border: 1px solid var(--line); }
 .twin-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .twin-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .status-row { display: flex; align-items: center; gap: 8px; }

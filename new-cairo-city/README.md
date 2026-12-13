@@ -4,7 +4,7 @@ One site, three tabs, intro video first, logo top-left on every screen except th
 
 | Tab | What it is |
 |---|---|
-| Smart Buildings | Gehaz HQ: data center, BMS, CCTV, access control, parking, utilities (energy / water / gas) |
+| Smart Building | Gehaz HQ: data center, BMS, CCTV, access control, parking, utilities (energy / water / gas) |
 | Street Lighting | Unchanged copy of `../streetlighting` (`public/streetlighting/`), plus an Open Panel menu in the top bar |
 | Water Management | 8 lifting / pumping stations on the district map, live wet wells and pumps |
 

@@ -10,7 +10,7 @@ const Water = lazy(() => import("./Water"));
 
 type TabId = "buildings" | "street" | "water";
 const TABS: { id: TabId; label: string; short: string; Icon: typeof Building2 }[] = [
-  { id: "buildings", label: "Smart Buildings", short: "Buildings", Icon: Building2 },
+  { id: "buildings", label: "Smart Building", short: "Building", Icon: Building2 },
   { id: "street", label: "Street Lighting", short: "Lighting", Icon: Lightbulb },
   { id: "water", label: "Water Management", short: "Water", Icon: Droplets },
 ];

@@ -15,11 +15,11 @@ const BUILDING: Cam[] = [
 /** Six different monitoring views (stock footage, one clip per camera, no repeats). */
 const CITY: Cam[] = [
   { id: "CAM-S01", name: "Main entrance", where: "Entrance", src: "/cctv/site-entrance.mp4" },
-  { id: "CAM-S02", name: "Avenue intersection", where: "Street", src: "/cctv/cc2.mp4" },
   { id: "CAM-S03", name: "Plaza · north wing", where: "Plaza", src: "/cctv/site-plaza.mp4" },
+  { id: "CAM-Z01", name: "Service hall", where: "Ground floor", src: "/cctv/site-hall.mp4" },
+  { id: "CAM-S02", name: "Avenue intersection", where: "Street", src: "/cctv/cc2.mp4" },
   { id: "CAM-S04", name: "Roundabout", where: "Street", src: "/cctv/cc4.mp4" },
   { id: "CAM-P01", name: "Visitor parking", where: "Parking", src: "/cctv/cc5.mp4" },
-  { id: "CAM-Z01", name: "Service hall", where: "Ground floor", src: "/cctv/site-hall.mp4" },
 ];
 
 async function exists(src: string): Promise<boolean> {
